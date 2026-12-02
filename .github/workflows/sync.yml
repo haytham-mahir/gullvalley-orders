@@ -2,7 +2,9 @@ name: Sync Jotform orders
 
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    # Safety net only. Syncs are started instantly by the Jotform webhook and every
+    # 5 minutes by a cron job on gullvalley.ca (see gv-sync.php).
+    - cron: '7,37 * * * *'
   workflow_dispatch:
 
 permissions:

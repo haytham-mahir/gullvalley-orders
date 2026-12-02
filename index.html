@@ -4,225 +4,383 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Gull Valley Orders Portal</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='36' r='22' fill='%23d9412b'/%3E%3Cpath d='M32 14c-4-8-14-8-16-4 6 0 10 3 12 7-6-3-12-2-14 2 6-1 12 1 16 5 3-5 10-7 16-6-2-4-8-5-14-2 2-4 6-7 12-7-2-4-12-4-12 5z' fill='%234f8a2b'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#2f5d1e">
+<title>Gull Valley · Orders</title>
+<link rel="icon" href="https://gullvalley.ca/wp-content/uploads/2017/04/gull-valley-greenhouses.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Raleway:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --green:#6aa632; --green-d:#2f5d1e; --green-l:#eef6e4; --leaf:#9bc93b;
-  --tomato:#d9412b; --ink:#1f2a1a; --muted:#6b7563; --line:#e3e7dc;
-  --bg:#f6f7f2; --card:#fff; --r:14px; --shadow:0 1px 2px rgba(31,42,26,.06),0 6px 24px rgba(31,42,26,.06);
+  --leaf:#8dc63f; --leaf-2:#9bc93b; --green:#5f9e2f; --deep:#2f5d1e; --forest:#1d3a13; --mint:#eef6e4; --mint-2:#f6faf0;
+  --tomato:#d9412b; --tomato-l:#fdebe7; --sun:#f5b82e; --sun-l:#fff5dc; --sky:#47607a; --sky-l:#edf2f8;
+  --ink:#1b2616; --muted:#6b7563; --line:#e4e9dc; --bg:#f4f6ef; --card:#fff;
+  --r:18px; --r-s:12px; --sh:0 1px 2px rgba(29,58,19,.05),0 8px 28px rgba(29,58,19,.07); --sh-h:0 2px 4px rgba(29,58,19,.06),0 16px 40px rgba(29,58,19,.13);
+  --ease:cubic-bezier(.2,.8,.2,1);
 }
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
-button,input,select{font:inherit;color:inherit}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.disp{font-family:Raleway,Inter,sans-serif;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--deep)}
 .hidden{display:none!important}
+::selection{background:#d8ecbf}
 
-/* ---------- login ---------- */
-#login{min-height:100vh;display:grid;place-items:center;padding:24px;
-  background:radial-gradient(1200px 600px at 10% -10%,#dfeecb 0,transparent 60%),radial-gradient(900px 500px at 110% 110%,#f6dcd5 0,transparent 55%),var(--bg)}
-.login-card{width:100%;max-width:400px;background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:36px 32px 28px;border:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}
-.brand svg{flex:none}
-.brand b{display:block;font-size:19px;letter-spacing:.2px}
-.brand span{color:var(--muted);font-size:13px}
-.login-card h1{font-size:22px;margin:0 0 4px}
-.login-card p.sub{margin:0 0 22px;color:var(--muted);font-size:14px}
-label.f{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
-.input{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:#fbfcf9;outline:none;transition:border .15s,box-shadow .15s}
-.input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(106,166,50,.18);background:#fff}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;padding:11px 16px;font-weight:600;cursor:pointer;transition:transform .05s,background .15s}
-.btn:active{transform:translateY(1px)}
-.btn-primary{background:var(--green-d);color:#fff;width:100%;margin-top:20px}
-.btn-primary:hover{background:#264d18}
-.btn-primary[disabled]{opacity:.7;cursor:progress}
+/* ripple + press */
+.rp{position:relative;overflow:hidden;isolation:isolate}
+.rp .ink{position:absolute;border-radius:50%;transform:scale(0);background:currentColor;opacity:.18;pointer-events:none;animation:ink .6s var(--ease) forwards;z-index:-1}
+@keyframes ink{to{transform:scale(2.6);opacity:0}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:10px 16px;font-weight:600;cursor:pointer;transition:transform .12s var(--ease),box-shadow .2s,background .2s,color .2s;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(135deg,var(--green),var(--deep));color:#fff;box-shadow:0 6px 18px rgba(47,93,30,.28)}
+.btn-primary:hover{box-shadow:0 10px 26px rgba(47,93,30,.36)}
+.btn-ghost{background:#fff;border:1px solid var(--line)}
+.btn-ghost:hover{background:var(--mint-2);border-color:#d3dfc4}
+.btn-soft{background:var(--mint);color:var(--deep)}
+.btn-soft:hover{background:#e2f0d2}
+.btn[disabled]{opacity:.6;cursor:progress}
+.icon{width:18px;height:18px;flex:none}
+
+/* ---------------- login ---------------- */
+#login{min-height:100vh;display:grid;grid-template-columns:1.15fr 1fr;background:#fff}
+.login-hero{position:relative;overflow:hidden;background:#284d1a url('https://gullvalley.ca/wp-content/uploads/2017/04/W4A1932.jpg') center/cover}
+.login-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(29,58,19,.25),rgba(29,58,19,.82))}
+.login-hero .in{position:absolute;inset:auto 48px 48px 48px;z-index:1;color:#fff}
+.login-hero h2{font-size:40px;line-height:1.1;margin:0 0 10px;font-weight:800}
+.login-hero p{margin:0;max-width:440px;opacity:.9;font-size:16px}
+.login-hero .chips{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap}
+.login-hero .chips span{background:rgba(255,255,255,.15);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.25);padding:6px 12px;border-radius:999px;font-size:13px}
+.login-side{display:grid;place-items:center;padding:32px;background:radial-gradient(800px 400px at 100% 0,#eef6e4,transparent 60%),#fff}
+.login-card{width:100%;max-width:380px;animation:rise .6s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.logo{width:84px;height:84px;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(0,0,0,.15))}
+.login-card h1{font-size:30px;margin:18px 0 4px;font-weight:800}
+.login-card .sub{color:var(--muted);margin:0 0 26px}
+label.f{display:block;font-size:13px;font-weight:600;margin:16px 0 7px}
+.input{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fbfcf9;outline:none;transition:border .15s,box-shadow .15s,background .15s}
+.input:focus{border-color:var(--green);box-shadow:0 0 0 4px rgba(95,158,47,.15);background:#fff}
+.login-card .btn-primary{width:100%;margin-top:22px;padding:13px}
 .err{color:var(--tomato);font-size:13px;min-height:18px;margin-top:10px}
-.lock-note{display:flex;gap:8px;align-items:flex-start;margin-top:18px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+.secure{display:flex;gap:10px;align-items:flex-start;margin-top:24px;padding:14px;border-radius:12px;background:var(--mint-2);color:var(--muted);font-size:12.5px}
 
-/* ---------- app ---------- */
-header.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.top-in{max-width:1280px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:16px}
-.top-in .brand{margin:0}
-.top-in .spacer{flex:1}
-.pill{font-size:12px;color:var(--muted);background:var(--green-l);border-radius:999px;padding:5px 10px}
-.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
-.btn-ghost:hover{background:#f2f4ee}
-main{max-width:1280px;margin:0 auto;padding:20px}
-.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;box-shadow:var(--shadow)}
-.filters .input{width:auto;padding:9px 11px}
-.filters .search{flex:1;min-width:220px}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.seg button{border:0;background:#fff;padding:8px 12px;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted)}
-.seg button+button{border-left:1px solid var(--line)}
-.seg button.on{background:var(--green-d);color:#fff}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:16px 0}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow)}
-.kpi .l{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:600}
-.kpi .v{font-size:28px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
-.kpi .s{font-size:12px;color:var(--muted)}
-.grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 18px;min-width:0}
-.card h3{margin:0 0 10px;font-size:15px}
-.card h3 small{font-weight:500;color:var(--muted);font-size:12px;margin-left:6px}
-.chart{width:100%;height:220px}
-.hbars{display:flex;flex-direction:column;gap:7px}
-.hbar{display:grid;grid-template-columns:150px 1fr 44px;align-items:center;gap:10px;font-size:13px;cursor:pointer}
-.hbar .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hbar .b{height:12px;border-radius:6px;background:var(--green-l);overflow:hidden}
-.hbar .b i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--leaf));border-radius:6px}
-.hbar .n{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
-.hbar:hover .t{color:var(--green-d);text-decoration:underline}
-.tabs{display:flex;gap:6px;margin:18px 0 10px;align-items:center}
-.tab{border:0;background:transparent;padding:9px 14px;border-radius:10px;font-weight:600;color:var(--muted);cursor:pointer}
-.tab.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow);border:1px solid var(--line)}
-.tabs .spacer{flex:1}
-.tbl-wrap{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:auto;max-height:70vh}
+/* loader */
+#loader{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(244,246,239,.92);backdrop-filter:blur(4px)}
+.spin{display:flex;flex-direction:column;align-items:center;gap:16px;color:var(--deep);font-weight:600}
+.spin img{width:74px;animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(4deg)}}
+
+/* ---------------- shell ---------------- */
+#app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+aside{position:sticky;top:0;height:100vh;background:linear-gradient(180deg,var(--forest),#22451a 60%,#1a3511);color:#e6f0dc;display:flex;flex-direction:column;padding:20px 14px}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 8px 22px}
+.brand img{width:46px;height:46px;object-fit:contain;background:#fff;border-radius:50%;padding:2px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.brand b{display:block;font-family:Raleway,Inter,system-ui,sans-serif;font-size:16px;color:#fff;line-height:1.15}
+.brand span{font-size:12px;opacity:.7}
+nav{display:flex;flex-direction:column;gap:4px}
+.nav{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;color:#d3e3c5;cursor:pointer;border:0;background:transparent;text-align:left;font-weight:600;transition:background .2s,color .2s,transform .12s}
+.nav:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav.on{background:linear-gradient(135deg,rgba(141,198,63,.28),rgba(141,198,63,.12));color:#fff;box-shadow:inset 3px 0 0 var(--leaf)}
+.nav .count{margin-left:auto;background:var(--tomato);color:#fff;font-size:11px;border-radius:999px;padding:1px 8px;font-weight:700}
+.nav .count:empty{display:none}
+aside .spacer{flex:1}
+.live{margin:10px 6px;padding:12px;border-radius:12px;background:rgba(255,255,255,.06);font-size:12px;line-height:1.45}
+.live b{color:#fff;display:flex;align-items:center;gap:8px}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--leaf);box-shadow:0 0 0 0 rgba(141,198,63,.7);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(141,198,63,0)}100%{box-shadow:0 0 0 0 rgba(141,198,63,0)}}
+.side-actions{display:flex;flex-direction:column;gap:4px}
+main{min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(244,246,239,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar .in{display:flex;align-items:center;gap:12px;padding:14px 28px;flex-wrap:wrap}
+.topbar h1{font-size:22px;margin:0;font-weight:800}
+.topbar .grow{flex:1}
+.search{position:relative;min-width:220px}
+.search input{padding:10px 12px 10px 38px;border-radius:12px;border:1.5px solid var(--line);background:#fff;width:100%;outline:none;transition:border .15s,box-shadow .15s}
+.search input:focus{border-color:var(--green);box-shadow:0 0 0 4px rgba(95,158,47,.15)}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.range{display:flex;align-items:center;gap:6px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:4px}
+.range .arrow{border:0;background:transparent;width:32px;height:32px;border-radius:10px;cursor:pointer;display:grid;place-items:center;color:var(--deep)}
+.range .arrow:hover{background:var(--mint)}
+.range .lbl{border:0;background:transparent;font-weight:700;padding:6px 10px;border-radius:10px;cursor:pointer;display:flex;align-items:center;gap:8px;min-width:190px;justify-content:center}
+.range .lbl:hover{background:var(--mint-2)}
+.pop{position:absolute;z-index:40;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh-h);padding:12px;width:330px;animation:pop .18s var(--ease)}
+@keyframes pop{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.preset{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 10px;cursor:pointer;font-weight:600;font-size:13px;text-align:left;transition:background .15s,border .15s}
+.preset:hover{background:var(--mint-2)}
+.preset.on{background:var(--mint);border-color:#c9e0ad;color:var(--deep)}
+.custom{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.custom label{font-size:12px;font-weight:600;color:var(--muted)}
+.custom .input{padding:9px 10px}
+.custom .btn{grid-column:1/-1}
+
+.page{padding:24px 28px 40px;animation:fade .35s var(--ease)}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:20px;min-width:0;transition:box-shadow .25s var(--ease),transform .25s var(--ease)}
+.card.hov:hover{box-shadow:var(--sh-h);transform:translateY(-2px)}
+.card h3{margin:0 0 4px;font-size:16px;font-weight:700}
+.card .hint{color:var(--muted);font-size:12.5px;margin:0 0 14px}
+.grid{display:grid;gap:18px}
+.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1.5fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g11{grid-template-columns:1fr 1fr}
+
+/* hero */
+.hero{position:relative;border-radius:22px;overflow:hidden;color:#fff;min-height:170px;padding:26px 30px;display:flex;flex-direction:column;justify-content:flex-end;margin-bottom:18px;background:#2f5d1e url('https://gullvalley.ca/wp-content/uploads/2017/04/Beans-3.jpg') center 35%/cover;box-shadow:var(--sh)}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(29,58,19,.92) 0%,rgba(29,58,19,.7) 45%,rgba(29,58,19,.15) 100%)}
+.hero>*{position:relative}
+.hero .eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.85;font-weight:700}
+.hero h2{font-size:30px;margin:6px 0 6px;font-weight:800}
+.hero p{margin:0;max-width:640px;opacity:.95}
+.hero .hl{color:#d6f3a8;font-weight:700}
+
+/* KPIs */
+.kpi{position:relative;overflow:hidden}
+.kpi .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px;margin-bottom:12px}
+.kpi .l{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.kpi .v{font-family:Raleway,Inter,system-ui,sans-serif;font-size:32px;font-weight:800;margin:2px 0 4px;font-variant-numeric:tabular-nums}
+.delta{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 8px}
+.delta.up{background:var(--mint);color:var(--deep)}.delta.down{background:var(--tomato-l);color:#a8301e}.delta.flat{background:#f0f2ec;color:var(--muted)}
+.kpi .vs{font-size:12px;color:var(--muted);margin-left:6px}
+.kpi::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:var(--mint);opacity:.6}
+
+/* charts */
+.chart{width:100%;height:240px;display:block}
+.bar{transition:opacity .2s, filter .2s;cursor:pointer}
+.bar:hover{filter:brightness(1.08)}
+.tip{position:fixed;z-index:70;pointer-events:none;background:var(--forest);color:#fff;padding:8px 11px;border-radius:10px;font-size:12.5px;box-shadow:var(--sh-h);transform:translate(-50%,-115%);white-space:nowrap}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.donut-wrap{display:flex;align-items:center;gap:18px}
+.donut-legend{display:flex;flex-direction:column;gap:8px;flex:1}
+.dl{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;cursor:pointer;transition:background .15s}
+.dl:hover{background:var(--mint-2)}
+.dl i{width:10px;height:10px;border-radius:50%}
+.dl b{margin-left:auto;font-variant-numeric:tabular-nums}
+
+/* product rows */
+.prow{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:12px;padding:9px 6px;border-radius:12px;cursor:pointer;transition:background .15s, transform .15s}
+.prow:hover{background:var(--mint-2);transform:translateX(2px)}
+.pemo{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:21px;background:var(--mint)}
+.pname{font-weight:600;line-height:1.25}
+.pmeta{font-size:12px;color:var(--muted)}
+.pbar{height:6px;border-radius:6px;background:var(--mint);overflow:hidden;margin-top:6px}
+.pbar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--green),var(--leaf));transform-origin:left;animation:grow .8s var(--ease) both}
+@keyframes grow{from{transform:scaleX(0)}}
+.pval{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.pval small{display:block;font-weight:600;font-size:11.5px}
+.rank{font-family:Raleway,Inter,system-ui,sans-serif;font-weight:800;color:#b8c4a8;width:24px;text-align:center}
+.seg{display:inline-flex;background:#f0f3ea;border-radius:12px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;padding:7px 12px;border-radius:9px;font-weight:600;font-size:13px;cursor:pointer;color:var(--muted);transition:background .2s,color .2s,box-shadow .2s}
+.seg button.on{background:#fff;color:var(--deep);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s}
+.chip:hover{border-color:#cfe0b8;background:var(--mint-2)}
+.chip.on{background:var(--deep);border-color:var(--deep);color:#fff}
+.empty{padding:36px;text-align:center;color:var(--muted)}
+.empty .big{font-size:40px;margin-bottom:6px}
+
+/* status pills */
+.st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.st i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.st-new{background:var(--sky-l);color:var(--sky)}.st-pending{background:var(--sun-l);color:#9a6200}.st-done{background:var(--mint);color:var(--deep)}.st-cancelled{background:var(--tomato-l);color:#a8301e}
+
+/* inbox */
+.inbox{display:grid;grid-template-columns:400px 1fr;gap:18px;height:calc(100vh - 140px);min-height:520px}
+.ilist{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.ilist .head{padding:14px 14px 10px;border-bottom:1px solid var(--line)}
+.ifilters{display:flex;gap:4px;overflow:auto;scrollbar-width:none}
+.ifilters button{border:0;background:transparent;padding:7px 11px;border-radius:10px;font-weight:600;font-size:13px;cursor:pointer;color:var(--muted);white-space:nowrap;transition:background .15s,color .15s}
+.ifilters button:hover{background:var(--mint-2)}
+.ifilters button.on{background:var(--mint);color:var(--deep)}
+.ifilters b{font-weight:700;margin-left:4px;opacity:.7}
+.items{overflow:auto;flex:1}
+.mail{display:grid;grid-template-columns:42px 1fr auto;gap:12px;padding:13px 14px;border-bottom:1px solid #eef1e8;cursor:pointer;position:relative;transition:background .15s}
+.mail:hover{background:var(--mint-2)}
+.mail.sel{background:linear-gradient(90deg,#eaf4dc,#f6faf0);box-shadow:inset 3px 0 0 var(--green)}
+.av{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px;font-family:Raleway,Inter,system-ui,sans-serif}
+.mail .who{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mail.unread .who{font-weight:800}
+.mail.unread::before{content:"";position:absolute;left:5px;top:50%;width:7px;height:7px;border-radius:50%;background:var(--tomato);transform:translateY(-50%)}
+.mail .snip{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mail .emos{font-size:14px;letter-spacing:1px;margin-top:2px}
+.mail .when{font-size:12px;color:var(--muted);text-align:right;white-space:nowrap}
+.mail .when .st{margin-top:6px}
+.idetail{overflow:auto;padding:0}
+.dhead{padding:24px 26px 18px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--mint-2),#fff)}
+.dhead h2{margin:0;font-size:24px;font-weight:800}
+.dmeta{color:var(--muted);font-size:13px;margin-top:4px}
+.dact{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.dbody{padding:22px 26px 30px}
+.stpick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stbtn{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px 8px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;transition:all .15s}
+.stbtn .e{font-size:20px}
+.stbtn:hover{transform:translateY(-1px);box-shadow:var(--sh)}
+.stbtn.on.new{background:var(--sky-l);border-color:#c5d4e5;color:var(--sky)}
+.stbtn.on.pending{background:var(--sun-l);border-color:#f0d08a;color:#9a6200}
+.stbtn.on.done{background:var(--mint);border-color:#b9da98;color:var(--deep)}
+.stbtn.on.cancelled{background:var(--tomato-l);border-color:#f2b5a9;color:#a8301e}
+.info{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.info div{background:var(--mint-2);border-radius:12px;padding:12px 14px}
+.info small{display:block;color:var(--muted);font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.info b{font-size:14px}
+.igroup{margin-top:16px}
+.igroup h4{margin:0 0 8px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.iline{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:6px;background:#fff}
+.iline .pemo{width:34px;height:34px;font-size:18px}
+.iline .q{font-family:Raleway,Inter,system-ui,sans-serif;font-weight:800;font-size:18px}
+.iline .u{font-size:12px;color:var(--muted)}
+.note{background:#fffaf0;border:1px solid #f1e3c4;border-radius:12px;padding:12px 14px}
+.hist{margin-top:14px;border-left:2px solid var(--line);padding-left:14px}
+.hist div{font-size:12.5px;color:var(--muted);padding:5px 0;position:relative}
+.hist div::before{content:"";position:absolute;left:-19px;top:11px;width:8px;height:8px;border-radius:50%;background:var(--leaf)}
+
+/* tables */
+.tbl-wrap{overflow:auto;max-height:calc(100vh - 220px);border-radius:var(--r)}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
-th{position:sticky;top:0;background:#fafbf7;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);cursor:pointer;user-select:none;z-index:1}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid #eef1e8;white-space:nowrap}
+th{position:sticky;top:0;background:#fafbf7;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);cursor:pointer;user-select:none;z-index:1}
 th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
-th .ar{opacity:.5;margin-left:4px}
-tbody tr{cursor:pointer}
-tbody tr:hover{background:#f7faf2}
-td.wrap{white-space:normal;min-width:240px;max-width:420px}
-.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--green-l);color:var(--green-d);font-weight:600}
-.tag.ind{background:#fdece8;color:#a8301e}
-.chips{display:flex;flex-wrap:wrap;gap:4px}
-.chip{font-size:12px;background:#f2f4ee;border-radius:6px;padding:2px 6px}
-.empty{padding:40px;text-align:center;color:var(--muted)}
-footer{max-width:1280px;margin:0 auto;padding:10px 20px 30px;color:var(--muted);font-size:12px}
+tbody tr{cursor:pointer;transition:background .12s}
+tbody tr:hover{background:var(--mint-2)}
+select.st{appearance:none;-webkit-appearance:none;border:0;cursor:pointer;padding-right:22px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 11px) 52%,calc(100% - 7px) 52%;background-size:4px 4px;background-repeat:no-repeat}
 
-/* drawer */
-#drawer{position:fixed;inset:0;z-index:50;display:flex;justify-content:flex-end;background:rgba(20,28,16,.35)}
-#drawer .panel{width:min(560px,100%);height:100%;background:#fff;overflow:auto;padding:22px 24px;box-shadow:-10px 0 40px rgba(0,0,0,.15);animation:slide .18s ease-out}
-@keyframes slide{from{transform:translateX(30px);opacity:.5}to{transform:none;opacity:1}}
-.panel h2{margin:0 0 2px;font-size:20px}
-.panel .meta{color:var(--muted);font-size:13px;margin-bottom:16px}
-.kv{display:grid;grid-template-columns:140px 1fr;gap:8px 12px;font-size:14px;margin-bottom:18px}
-.kv div:nth-child(odd){color:var(--muted)}
-.panel table td,.panel table th{white-space:normal}
-.close{float:right}
-.st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;border:1px solid transparent;white-space:nowrap}
-.st i{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
-.st-new{background:#eef2f7;color:#47607a}.st-pending{background:#fff4dc;color:#9a6200}.st-done{background:#e6f4dc;color:#2f5d1e}.st-cancelled{background:#fde8e4;color:#a8301e}
-select.st{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:22px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 11px) 52%,calc(100% - 7px) 52%;background-size:4px 4px;background-repeat:no-repeat}
-.stbtns{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
-.stbtn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer}
-.stbtn.on.pending{background:#fff4dc;border-color:#f0d08a;color:#9a6200}.stbtn.on.done{background:#e6f4dc;border-color:#b5d99c;color:#2f5d1e}.stbtn.on.cancelled{background:#fde8e4;border-color:#f2b5a9;color:#a8301e}.stbtn.on.new{background:#eef2f7;border-color:#c9d5e3;color:#47607a}
-.stbox{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 18px;background:#fafbf7}
-.hist{font-size:12px;color:var(--muted);margin-top:8px;max-height:140px;overflow:auto}
-.hist div{padding:3px 0;border-top:1px dashed var(--line)}
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1f2a1a;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:80;box-shadow:var(--shadow)}
-#setup .panel{max-width:520px}
-.note{background:#fffaf0;border:1px solid #f1e3c4;border-radius:10px;padding:10px 12px;font-size:14px}
+/* customers */
+.ccard{display:flex;gap:14px;align-items:center;cursor:pointer}
+.ccard .av{width:50px;height:50px;border-radius:16px;font-size:17px}
+.ccard .nm{font-weight:700;line-height:1.2}
+.ccard .sm{font-size:12.5px;color:var(--muted)}
+.ccard .big{margin-left:auto;text-align:right;font-family:Raleway,Inter,system-ui,sans-serif;font-weight:800;font-size:22px}
+.ccard .big small{display:block;font-family:Inter;font-weight:600;font-size:11px;color:var(--muted)}
 
-@media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.hbar{grid-template-columns:110px 1fr 40px}}
-@media print{header.top,.filters,.tabs .spacer,#drawer{display:none}}
+/* misc */
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--forest);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;z-index:95;box-shadow:var(--sh-h);display:flex;gap:10px;align-items:center;animation:rise .3s var(--ease)}
+.modal{position:fixed;inset:0;z-index:80;display:flex;justify-content:flex-end;background:rgba(20,30,14,.38);backdrop-filter:blur(2px);animation:fadeIn .2s}
+@keyframes fadeIn{from{opacity:0}}
+.modal .panel{width:min(480px,100%);height:100%;background:#fff;overflow:auto;padding:26px;box-shadow:-20px 0 50px rgba(0,0,0,.18);animation:slide .3s var(--ease)}
+@keyframes slide{from{transform:translateX(40px);opacity:.4}}
+.row{display:flex;align-items:center;gap:10px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.mt{margin-top:18px}
+.muted{color:var(--muted)}
+.mobile-nav{display:none}
+
+@media (max-width:1150px){.g4{grid-template-columns:repeat(2,1fr)}.g2,.g3,.g11{grid-template-columns:1fr}.inbox{grid-template-columns:330px 1fr}}
+@media (max-width:860px){
+  #login{grid-template-columns:1fr}.login-hero{min-height:220px}.login-hero .in{inset:auto 22px 22px}.login-hero h2{font-size:28px}
+  #app{grid-template-columns:1fr}aside{display:none}
+  .mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:60;background:var(--forest);padding:6px;justify-content:space-around}
+  .mobile-nav button{border:0;background:transparent;color:#d3e3c5;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 8px;border-radius:10px}
+  .mobile-nav button.on{color:#fff;background:rgba(255,255,255,.1)}
+  .page{padding:16px 14px 90px}.topbar .in{padding:12px 14px}
+  .inbox{grid-template-columns:1fr;height:auto}.idetail.mobile-hide{display:none}.ilist.mobile-hide{display:none}
+  .info{grid-template-columns:1fr 1fr}.stpick{grid-template-columns:1fr 1fr}
+}
 </style>
 </head>
 <body>
 
-<!-- ============ LOGIN ============ -->
+<!-- ================= LOGIN ================= -->
 <section id="login">
-  <form class="login-card" id="loginForm" autocomplete="on">
-    <div class="brand">
-      <svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="36" r="22" fill="#d9412b"/><path d="M32 14c-4-8-14-8-16-4 6 0 10 3 12 7-6-3-12-2-14 2 6-1 12 1 16 5 3-5 10-7 16-6-2-4-8-5-14-2 2-4 6-7 12-7-2-4-12-4-12 5z" fill="#4f8a2b"/></svg>
-      <div><b>Gull Valley Greenhouses</b><span>Orders Portal</span></div>
-    </div>
-    <h1>Sign in</h1>
-    <p class="sub">Order history from the Jotform order form.</p>
-    <label class="f" for="u">Username</label>
-    <input class="input" id="u" name="username" autocomplete="username" required autofocus>
-    <label class="f" for="p">Password</label>
-    <input class="input" id="p" name="password" type="password" autocomplete="current-password" required>
-    <button class="btn btn-primary" id="loginBtn" type="submit">Sign in</button>
-    <div class="err" id="loginErr" role="alert"></div>
-    <div class="lock-note">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-      <span>Order data is encrypted (AES-256). It is only unlocked in your browser with the correct password &mdash; nothing readable is stored on this site.</span>
-    </div>
-  </form>
+  <div class="login-hero"><div class="in">
+    <h2>Fresh orders,<br>growing every day.</h2>
+    <p>The order portal for Gull Valley Greenhouses: every order from the website in one place, updated live.</p>
+    <div class="chips"><span>🍅 Live orders</span><span>📊 Weekly insights</span><span>✅ Team status</span><span>🔒 Encrypted</span></div>
+  </div></div>
+  <div class="login-side">
+    <form class="login-card" id="loginForm" autocomplete="on">
+      <img class="logo" src="https://gullvalley.ca/wp-content/uploads/2017/04/gull-valley-greenhouses.png" alt="Gull Valley Greenhouses">
+      <h1>Welcome back</h1>
+      <p class="sub">Sign in to the Gull Valley orders portal.</p>
+      <label class="f" for="u">Username</label>
+      <input class="input" id="u" name="username" autocomplete="username" required autofocus>
+      <label class="f" for="p">Password</label>
+      <input class="input" id="p" name="password" type="password" autocomplete="current-password" required>
+      <button class="btn btn-primary rp" id="loginBtn" type="submit">Sign in</button>
+      <div class="err" id="loginErr" role="alert"></div>
+      <div class="secure"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <span>Orders are encrypted end-to-end (AES-256). They're only unlocked in your browser with the correct password.</span></div>
+    </form>
+  </div>
 </section>
 
-<!-- ============ APP ============ -->
+<div id="loader" class="hidden"><div class="spin"><img src="https://gullvalley.ca/wp-content/uploads/2017/04/gull-valley-greenhouses.png" alt=""><span id="loaderTxt">Unlocking your orders…</span></div></div>
+
+<!-- ================= APP ================= -->
 <div id="app" class="hidden">
-  <header class="top"><div class="top-in">
-    <div class="brand">
-      <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="36" r="22" fill="#d9412b"/><path d="M32 14c-4-8-14-8-16-4 6 0 10 3 12 7-6-3-12-2-14 2 6-1 12 1 16 5 3-5 10-7 16-6-2-4-8-5-14-2 2-4 6-7 12-7-2-4-12-4-12 5z" fill="#4f8a2b"/></svg>
-      <div><b>Gull Valley Orders</b><span id="srcLine"></span></div>
-    </div>
+  <aside>
+    <div class="brand"><img src="https://gullvalley.ca/wp-content/uploads/2017/04/gull-valley-greenhouses.png" alt=""><div><b>Gull Valley</b><span>Orders portal</span></div></div>
+    <nav id="nav">
+      <button class="nav rp on" data-v="overview"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Overview</button>
+      <button class="nav rp" data-v="inbox"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13l3.5 7v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></svg>Inbox<span class="count" id="inboxCount"></span></button>
+      <button class="nav rp" data-v="products"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22c4.5 0 8-3.5 8-8 0-3-2-6-5-7-1-2-2-3-3-3s-2 1-3 3c-3 1-5 4-5 7 0 4.5 3.5 8 8 8z"/></svg>Products</button>
+      <button class="nav rp" data-v="customers"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7"/><path d="M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5.5-5-6.5"/></svg>Customers</button>
+      <button class="nav rp" data-v="orders"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>All orders</button>
+    </nav>
     <div class="spacer"></div>
-    <span class="pill" id="updated"></span>
-    <button class="btn btn-ghost" id="setupBtn" type="button" title="Team status settings">Team settings</button>
-    <button class="btn btn-ghost" id="logout" type="button">Sign out</button>
-  </div></header>
+    <div class="live"><b><span class="pulse"></span>Live sync on</b><span id="liveTxt">New orders arrive automatically.</span></div>
+    <div class="side-actions">
+      <button class="nav rp" id="setupBtn"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Team settings</button>
+      <button class="nav rp" id="logout"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Sign out</button>
+    </div>
+  </aside>
 
   <main>
-    <div class="filters">
-      <input class="input search" id="q" type="search" placeholder="Search customer, email, phone, product, notes&hellip;">
-      <div class="seg" id="range">
-        <button data-r="30">30 days</button><button data-r="90">90 days</button><button data-r="365">12 months</button><button data-r="all" class="on">All</button>
+    <div class="topbar"><div class="in">
+      <h1 id="pageTitle">Overview</h1>
+      <div class="grow"></div>
+      <div class="search"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search customers, products, notes…"></div>
+      <div class="range" id="rangeBox">
+        <button class="arrow rp" id="prevR" title="Previous period"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg></button>
+        <button class="lbl rp" id="rangeLbl"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span id="rangeTxt">This week</span></button>
+        <button class="arrow rp" id="nextR" title="Next period"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></button>
       </div>
-      <select class="input" id="loc"><option value="">All pickup locations</option></select>
-      <select class="input" id="kind"><option value="">Business &amp; individual</option><option>Business</option><option>Individual</option></select>
-      <select class="input" id="prod"><option value="">Any product</option></select>
-      <select class="input" id="stf"><option value="">Any status</option><option value="new">New (not marked)</option><option value="pending">Pending</option><option value="done">Done</option><option value="cancelled">Cancelled</option></select>
-      <button class="btn btn-ghost" id="reset" type="button">Reset</button>
-    </div>
-
-    <div class="kpis">
-      <div class="kpi"><div class="l">Orders</div><div class="v" id="kOrders">0</div><div class="s" id="kOrdersS"></div></div>
-      <div class="kpi"><div class="l">Customers</div><div class="v" id="kCust">0</div><div class="s" id="kCustS"></div></div>
-      <div class="kpi"><div class="l">Large bags ordered</div><div class="v" id="kBags">0</div><div class="s">1.35&ndash;1.5 lb bags</div></div>
-      <div class="kpi"><div class="l">Bulk ordered</div><div class="v" id="kLbs">0</div><div class="s">pounds (lbs)</div></div>
-    </div>
-
-    <div class="grid2">
-      <div class="card"><h3>Orders over time <small id="tsLabel">per week</small></h3><svg class="chart" id="ts" role="img" aria-label="Orders over time"></svg></div>
-      <div class="card"><h3>Pickup locations <small>click to filter</small></h3><div class="hbars" id="locBars"></div></div>
-    </div>
-    <div class="card" style="margin-top:14px"><h3>Most ordered products <small>by number of orders &middot; click to filter</small></h3><div class="hbars" id="prodBars" style="columns:2;column-gap:28px;display:block"></div></div>
-
-    <div class="tabs">
-      <button class="tab on" data-t="orders">Orders</button>
-      <button class="tab" data-t="customers">Customers</button>
-      <button class="tab" data-t="products">Products</button>
-      <div class="spacer"></div>
-      <button class="btn btn-ghost" id="csv" type="button">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>Download CSV</button>
-    </div>
-    <div class="tbl-wrap"><table id="tbl"></table></div>
+    </div></div>
+    <div id="view"></div>
   </main>
-  <footer id="foot"></footer>
+
+  <div class="mobile-nav" id="mnav">
+    <button data-v="overview" class="on">📊<span>Overview</span></button>
+    <button data-v="inbox">📥<span>Inbox</span></button>
+    <button data-v="products">🍅<span>Products</span></button>
+    <button data-v="customers">👥<span>Customers</span></button>
+    <button data-v="orders">📋<span>Orders</span></button>
+  </div>
 </div>
 
-<div id="drawer" class="hidden" role="dialog" aria-modal="true"><div class="panel" id="panel"></div></div>
-<div id="setup" class="hidden" role="dialog" aria-modal="true" style="position:fixed;inset:0;z-index:60;display:flex;justify-content:flex-end;background:rgba(20,28,16,.35)"><div class="panel" style="width:min(520px,100%);height:100%;background:#fff;overflow:auto;padding:22px 24px">
-  <button class="btn btn-ghost close" id="setupX" type="button">Close</button>
-  <h2>Team settings</h2>
-  <div class="meta" id="setupState"></div>
-  <h3 style="margin:18px 0 6px;font-size:15px">Your name</h3>
-  <p style="margin:0 0 8px;color:var(--muted);font-size:13px">Shown next to status changes you make, so teammates know who updated an order. Saved on this device only.</p>
+<div id="rangePop" class="pop hidden">
+  <div class="presets" id="presets"></div>
+  <div class="custom">
+    <div><label for="cFrom">From</label><input class="input" type="date" id="cFrom"></div>
+    <div><label for="cTo">To</label><input class="input" type="date" id="cTo"></div>
+    <button class="btn btn-primary rp" id="cApply" type="button">Apply custom range</button>
+  </div>
+</div>
+
+<div id="setup" class="modal hidden" role="dialog" aria-modal="true"><div class="panel">
+  <div class="between"><h2 style="margin:0">Team settings</h2><button class="btn btn-ghost rp" id="setupX" type="button">Close</button></div>
+  <div class="mt" id="setupState"></div>
+  <h3 class="mt" style="font-size:15px;margin-bottom:6px">Your name</h3>
+  <p class="muted" style="margin:0 0 8px;font-size:13px">Shown next to status changes you make. Saved on this device.</p>
   <input class="input" id="myName" placeholder="e.g. Carmen">
-  <h3 style="margin:22px 0 6px;font-size:15px">Status saving (admin, one-time)</h3>
-  <p style="margin:0 0 8px;color:var(--muted);font-size:13px">Paste a GitHub fine-grained token for <b>haytham-mahir/gullvalley-orders</b> with <b>Contents: Read and write</b>. It is encrypted with the portal key before it is saved, so only people who can sign in can use it. Only needed once (or when the token expires).</p>
+  <h3 class="mt" style="font-size:15px;margin-bottom:6px">Status saving token (admin)</h3>
+  <p class="muted" style="margin:0 0 8px;font-size:13px">Already set up. Only replace it when it expires (Nov 30, 2027): paste a new GitHub fine-grained token for <b>haytham-mahir/gullvalley-orders</b> with Contents + Actions read &amp; write. It's encrypted before saving.</p>
   <input class="input" id="tok" type="password" autocomplete="off" placeholder="github_pat_…">
-  <button class="btn btn-primary" id="tokSave" type="button" style="width:auto;margin-top:12px">Save token</button>
+  <button class="btn btn-primary rp mt" id="tokSave" type="button">Save token</button>
   <div class="err" id="tokMsg"></div>
 </div></div>
 
 <script>
 (() => {
 'use strict';
-const $ = s => document.querySelector(s);
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const fmt = n => (Math.round(n * 10) / 10).toLocaleString();
 const SKEY = 'gv-orders-key-v2';
+const LOGO = 'https://gullvalley.ca/wp-content/uploads/2017/04/gull-valley-greenhouses.png';
 
-let DATA = null, ORD = [], view = 'orders', sort = {orders:['created',-1], customers:['orders',-1], products:['orders',-1]};
-const F = {q:'', range:'all', loc:'', kind:'', prod:'', st:''};
+let DATA = null, ORD = [], VIEW = 'overview', SEL = null;
+const F = {q:''};
+const UI = {inboxSt:'all', prodMetric:'orders', prodCat:'', prodDir:'most', ordSort:['created', -1], custSort:'orders'};
 
-/* ---------------- crypto (v2: public-key, append-only chunks) ---------------- */
+/* ====================== crypto & storage (unchanged logic) ====================== */
 const te = s => new TextEncoder().encode(s);
 const RAW = 'https://raw.githubusercontent.com/haytham-mahir/gullvalley-orders/main/';
 async function getJSON(path) {
@@ -250,14 +408,15 @@ async function decryptChunk(priv, c) {
   return JSON.parse(await new Response(stream).text());
 }
 let PRIV = null, MANIFEST = null, LOADED = new Set(), BYID = new Map();
-/* ---------------- shared order status (encrypted, stored in the repo) ---------------- */
 const GH = 'https://api.github.com/repos/haytham-mahir/gullvalley-orders/contents/';
 const ST_LABEL = {new:'New', pending:'Pending', done:'Done', cancelled:'Cancelled'};
+const ST_EMO = {new:'🆕', pending:'⏳', done:'✅', cancelled:'✖️'};
+const ST_COL = {new:'#6f8db0', pending:'#f5b82e', done:'#5f9e2f', cancelled:'#d9412b'};
 let KEYS = null, TOKEN = null, STATUS = {}, STATUS_SHA = null;
 const myName = () => { try { return localStorage.getItem('gv-name') || ''; } catch (e) { return ''; } };
 const stOf = id => (STATUS[id] && STATUS[id].s) || 'new';
 const stBadge = s => `<span class="st st-${s}"><i></i>${ST_LABEL[s]}</span>`;
-const toast = m => { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); };
+const toast = (m, e = '🌱') => { const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = `<span>${e}</span><span>${esc(m)}</span>`; document.body.appendChild(t); setTimeout(() => { t.style.transition = 'opacity .3s'; t.style.opacity = 0; setTimeout(() => t.remove(), 300); }, 2600); };
 async function encryptForPub(obj) {
   const pub = await crypto.subtle.importKey('spki', b64(KEYS.pub), {name:'ECDH', namedCurve:'P-256'}, false, []);
   const eph = await crypto.subtle.generateKey({name:'ECDH', namedCurve:'P-256'}, true, ['deriveBits']);
@@ -286,7 +445,6 @@ async function ghPut(path, obj, sha, msg, tok) {
   if (!r.ok) throw new Error('GitHub ' + r.status + (r.status === 401 || r.status === 403 ? ' (token missing permission or expired)' : ''));
   return (await r.json()).content.sha;
 }
-/* Backup trigger: if GitHub's 5-minute schedule is lagging, start the sync from here. */
 async function kickSync() {
   if (!TOKEN) return;
   try {
@@ -294,10 +452,12 @@ async function kickSync() {
     const base = 'https://api.github.com/repos/haytham-mahir/gullvalley-orders/actions/workflows/sync.yml';
     const runs = await (await fetch(base + '/runs?per_page=5&t=' + Date.now(), {headers:h, cache:'no-store'})).json();
     const list = runs.workflow_runs || [];
+    if (list[0]) $('#liveTxt').textContent = 'Last checked Jotform ' + ago(new Date(list[0].created_at)) + '.';
     if (list.some(r => r.status !== 'completed')) return;
     const last = list[0] ? Date.parse(list[0].created_at) : 0;
     if (Date.now() - last < 8 * 60 * 1000) return;
     await fetch(base + '/dispatches', {method:'POST', headers:{...h, 'Content-Type':'application/json'}, body:JSON.stringify({ref:'main'})});
+    $('#liveTxt').textContent = 'Checking Jotform for new orders now…';
     setTimeout(() => loadAll(true).catch(() => {}), 90 * 1000);
   } catch (e) {}
 }
@@ -310,13 +470,14 @@ async function loadStatus(rerender) {
     let f = null;
     if (TOKEN) f = await ghGet('status.json');
     else { try { f = {sha:null, json:await getJSON('status.json')}; } catch (e) { f = null; } }
+    const before = JSON.stringify(STATUS);
     STATUS = f ? (await decryptChunk(PRIV, f.json)).statuses || {} : {};
     STATUS_SHA = f && f.sha;
+    if (rerender && DATA && JSON.stringify(STATUS) !== before) render(true);
   } catch (e) {}
-  if (rerender && DATA) { render(); const open = document.querySelector('#panel [data-oid]'); if (open && !$('#drawer').classList.contains('hidden')) openOrder(ORD.find(o => o.id === open.dataset.oid)); }
 }
 async function setStatus(id, s, note) {
-  if (!TOKEN) { toast('Status saving is not set up yet (Team settings).'); return false; }
+  if (!TOKEN) { toast('Status saving is not set up yet (Team settings).', '⚠️'); return false; }
   let who = myName();
   if (!who) { who = (prompt('Your name (shown to teammates next to status changes):') || '').trim(); if (!who) return false; try { localStorage.setItem('gv-name', who); } catch (e) {} }
   for (let attempt = 0; attempt < 5; attempt++) {
@@ -328,34 +489,43 @@ async function setStatus(id, s, note) {
     Object.assign(entry, {s, by:who, at}); if (note) entry.note = note;
     cur[id] = entry;
     const res = await ghPut('status.json', await encryptForPub({v:1, statuses:cur}), f && f.sha, `Order status updated`);
-    if (res !== 'conflict') { STATUS = cur; STATUS_SHA = res; render(); toast(`Marked ${ST_LABEL[s]}`); return true; }
+    if (res !== 'conflict') { STATUS = cur; STATUS_SHA = res; render(true); toast(`Marked ${ST_LABEL[s]}`, ST_EMO[s]); return true; }
     await new Promise(r => setTimeout(r, 400 + Math.random() * 600));
   }
-  toast('Could not save — please try again.'); return false;
+  toast('Could not save. Please try again.', '⚠️'); return false;
 }
 async function loadAll(isRefresh) {
   const m = await getJSON('manifest.json');
   const todo = m.chunks.filter(c => !LOADED.has(c));
+  const before = BYID.size;
   for (const name of todo) {
     const data = await decryptChunk(PRIV, await getJSON(name));
     data.orders.forEach(o => { const prev = BYID.get(o.id); if (!prev || (o.updated || o.created) >= (prev.updated || prev.created)) BYID.set(o.id, o); });
     LOADED.add(name);
   }
   MANIFEST = m;
-  if (todo.length || !isRefresh) start({source:m.source, exportedAt:m.updatedAt, snapshotAt:m.snapshotAt, form:{title:'Gull Valley Order Form'}, orders:[...BYID.values()]}, isRefresh);
+  const added = BYID.size - before;
+  if (todo.length || !isRefresh) start({source:m.source, exportedAt:m.updatedAt, orders:[...BYID.values()]}, isRefresh);
+  if (isRefresh && added > 0) toast(`${added} new order${added > 1 ? 's' : ''} just arrived`, '📥');
   return todo.length;
 }
 async function enter(pkcs8) {
-  PRIV = await importPriv(pkcs8);
-  LOADED = new Set(); BYID = new Map();
-  KEYS = await getJSON('keys.json');
-  await loadWriter();
-  await loadStatus(false);
-  await loadAll(false);
-  clearInterval(window.__gvTimer); clearInterval(window.__gvTimer2);
+  $('#loader').classList.remove('hidden');
+  try {
+    PRIV = await importPriv(pkcs8);
+    LOADED = new Set(); BYID = new Map();
+    $('#loaderTxt').textContent = 'Unlocking your orders…';
+    KEYS = await getJSON('keys.json');
+    await loadWriter();
+    $('#loaderTxt').textContent = 'Loading team updates…';
+    await loadStatus(false);
+    $('#loaderTxt').textContent = 'Growing your dashboard…';
+    await loadAll(false);
+  } finally { $('#loader').classList.add('hidden'); }
+  clearInterval(window.__gvTimer); clearInterval(window.__gvTimer2); clearInterval(window.__gvTimer3);
   window.__gvTimer = setInterval(() => loadAll(true).catch(() => {}), 5 * 60 * 1000);
   window.__gvTimer2 = setInterval(() => loadStatus(true), 60 * 1000);
-  kickSync(); clearInterval(window.__gvTimer3); window.__gvTimer3 = setInterval(kickSync, 5 * 60 * 1000);
+  kickSync(); window.__gvTimer3 = setInterval(kickSync, 5 * 60 * 1000);
 }
 async function tryResume() {
   let raw = null;
@@ -377,257 +547,507 @@ $('#loginForm').addEventListener('submit', async ev => {
     await enter(pkcs8);
   } catch (e) {
     err.textContent = e.message || 'Something went wrong.';
-    await new Promise(r => setTimeout(r, 900));
+    $('.login-card').animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(0)'}], {duration:300});
+    await new Promise(r => setTimeout(r, 700));
   } finally { btn.disabled = false; btn.textContent = 'Sign in'; }
 });
-
 $('#logout').addEventListener('click', () => {
   try { sessionStorage.removeItem(SKEY); } catch (e) {}
-  DATA = null; ORD = []; PRIV = null; TOKEN = null; STATUS = {}; BYID = new Map(); LOADED = new Set(); clearInterval(window.__gvTimer); clearInterval(window.__gvTimer2); clearInterval(window.__gvTimer3);
-  $('#tbl').innerHTML = '';
-  $('#app').classList.add('hidden'); $('#login').classList.remove('hidden');
-  $('#u').focus();
+  DATA = null; ORD = []; PRIV = null; TOKEN = null; STATUS = {}; BYID = new Map(); LOADED = new Set();
+  clearInterval(window.__gvTimer); clearInterval(window.__gvTimer2); clearInterval(window.__gvTimer3);
+  $('#view').innerHTML = ''; document.title = 'Gull Valley · Orders';
+  $('#app').classList.add('hidden'); $('#login').classList.remove('hidden'); $('#u').focus();
 });
 
-/* ---------------- app ---------------- */
+/* ====================== helpers ====================== */
+const DAY = 864e5;
+const pl = (n, w) => `${fmt(n)} ${w}${Math.round(n * 10) / 10 === 1 ? '' : 's'}`;
+const sod = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+const addD = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const monday = d => { const x = sod(d); return addD(x, -((x.getDay() + 6) % 7)); };
+const fmtD = (d, o) => d.toLocaleDateString(undefined, o || {month:'short', day:'numeric'});
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const ago = d => { const s = (Date.now() - d) / 1000; if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s / 60) + ' min ago'; if (s < 86400) return Math.floor(s / 3600) + ' h ago'; if (s < 7 * 86400) return Math.floor(s / 86400) + ' d ago'; return fmtD(d); };
+const PALETTE = ['#5f9e2f', '#d9412b', '#2f7d6d', '#c07a12', '#6a5acd', '#2f5d1e', '#b5487a', '#3b7bbf', '#8a6d3b', '#4f8a2b'];
+const colorOf = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PALETTE[h % PALETTE.length]; };
+const initials = s => (s || '?').replace(/[^\p{L}\p{N} ]/gu, ' ').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
+const avatar = s => `<div class="av" style="background:linear-gradient(135deg,${colorOf(s)},${colorOf(s + 'x')})">${esc(initials(s))}</div>`;
+const EMO = p => { p = p.toLowerCase();
+  if (/ketchup|marinara|arrabiata|sauce|bruschetta/.test(p)) return '🥫'; if (/pesto/.test(p)) return '🫙'; if (/pickle/.test(p)) return '🥒';
+  if (/cherry/.test(p)) return '🍒'; if (/tomat|gustomato/.test(p)) return '🍅'; if (/cucumber/.test(p)) return '🥒';
+  if (/basil|mint/.test(p)) return '🌿'; if (/onion/.test(p)) return '🧅'; if (/bean/.test(p)) return '🫛';
+  if (/lettuce|kale|bok|romaine|oak/.test(p)) return '🥬'; return '🌱'; };
+const CAT_EMO = {'Tomatoes':'🍅', 'Lettuce & Greens':'🥬', 'Herbs':'🌿', 'Cucumbers':'🥒', 'Beans':'🫛', 'Sauces & Preserves':'🥫', 'Other':'🌱'};
+const isBag = u => /bag/i.test(u), isLb = u => /lbs|bulk/i.test(u) && !/bag/i.test(u);
+function countUp(el, to, dec) {
+  const from = +(el.dataset.v || 0); el.dataset.v = to; const t0 = performance.now(), dur = 700;
+  const step = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3), v = from + (to - from) * e;
+    el.textContent = dec ? fmt(v) : Math.round(v).toLocaleString(); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+// ripple
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('.rp'); if (!b) return;
+  const r = b.getBoundingClientRect(), s = Math.max(r.width, r.height), i = document.createElement('span');
+  i.className = 'ink'; i.style.cssText = `width:${s}px;height:${s}px;left:${e.clientX - r.left - s / 2}px;top:${e.clientY - r.top - s / 2}px`;
+  b.appendChild(i); setTimeout(() => i.remove(), 650);
+});
+// tooltip
+const tip = document.createElement('div'); tip.className = 'tip hidden'; document.body.appendChild(tip);
+document.addEventListener('mousemove', e => { const t = e.target.closest('[data-tip]'); if (!t) { tip.classList.add('hidden'); return; } tip.innerHTML = t.dataset.tip; tip.style.left = e.clientX + 'px'; tip.style.top = e.clientY + 'px'; tip.classList.remove('hidden'); });
+
+/* ====================== date range ====================== */
+const R = {preset:'week', from:null, to:null};   // to = exclusive
+const PRESETS = [
+  ['today', 'Today'], ['week', 'This week'], ['lastweek', 'Last week'], ['7', 'Last 7 days'],
+  ['month', 'This month'], ['lastmonth', 'Last month'], ['30', 'Last 30 days'], ['90', 'Last 90 days'], ['year', 'This year'], ['all', 'All time']];
+function setPreset(p) {
+  const now = new Date(), t = sod(now);
+  R.preset = p;
+  if (p === 'today') { R.from = t; R.to = addD(t, 1); }
+  else if (p === 'week') { R.from = monday(now); R.to = addD(R.from, 7); }
+  else if (p === 'lastweek') { R.to = monday(now); R.from = addD(R.to, -7); }
+  else if (p === 'month') { R.from = new Date(now.getFullYear(), now.getMonth(), 1); R.to = new Date(now.getFullYear(), now.getMonth() + 1, 1); }
+  else if (p === 'lastmonth') { R.from = new Date(now.getFullYear(), now.getMonth() - 1, 1); R.to = new Date(now.getFullYear(), now.getMonth(), 1); }
+  else if (p === 'year') { R.from = new Date(now.getFullYear(), 0, 1); R.to = new Date(now.getFullYear() + 1, 0, 1); }
+  else if (p === 'all') { const ds = ORD.map(o => +o.d); R.from = sod(ds.length ? Math.min(...ds) : now); R.to = addD(t, 1); }
+  else { R.to = addD(t, 1); R.from = addD(R.to, -(+p)); }
+}
+function shiftRange(dir) {
+  const span = R.to - R.from;
+  if (R.preset === 'month' || R.preset === 'lastmonth' || R.preset === 'mon') {
+    R.from = new Date(R.from.getFullYear(), R.from.getMonth() + dir, 1); R.to = new Date(R.from.getFullYear(), R.from.getMonth() + 1, 1); R.preset = 'mon';
+  } else if (R.preset === 'year' || R.preset === 'yr') {
+    R.from = new Date(R.from.getFullYear() + dir, 0, 1); R.to = new Date(R.from.getFullYear() + 1, 0, 1); R.preset = 'yr';
+  } else { R.from = new Date(+R.from + dir * span); R.to = new Date(+R.to + dir * span); R.preset = (span === 7 * DAY && R.from.getDay() === 1) ? 'wk' : 'custom'; }
+  render();
+}
+function rangeLabel() {
+  const P = Object.fromEntries(PRESETS); const last = addD(R.to, -1);
+  if (P[R.preset]) return P[R.preset];
+  if (R.preset === 'wk') return 'Week of ' + fmtD(R.from);
+  if (R.preset === 'mon') return R.from.toLocaleDateString(undefined, {month:'long', year:'numeric'});
+  if (R.preset === 'yr') return String(R.from.getFullYear());
+  return +R.from === +sod(last) ? fmtD(R.from, {weekday:'short', month:'short', day:'numeric'}) : `${fmtD(R.from)} – ${fmtD(last, {month:'short', day:'numeric', year: R.from.getFullYear() !== last.getFullYear() ? 'numeric' : undefined})}`;
+}
+function rangeSub() { const last = addD(R.to, -1); return `${fmtD(R.from, {weekday:'short', month:'short', day:'numeric'})} – ${fmtD(last, {weekday:'short', month:'short', day:'numeric', year:'numeric'})}`; }
+const inRange = (o, a = R.from, b = R.to) => o.d >= a && o.d < b;
+const prevRange = () => { const span = R.to - R.from; return [new Date(+R.from - span), new Date(+R.from)]; };
+const qmatch = o => { const q = F.q.trim().toLowerCase(); return !q || q.split(/\s+/).every(t => o.hay.includes(t)); };
+const cur = () => ORD.filter(o => inRange(o) && qmatch(o));
+const prev = () => { const [a, b] = prevRange(); return ORD.filter(o => inRange(o, a, b) && qmatch(o)); };
+
+$('#prevR').addEventListener('click', () => shiftRange(-1));
+$('#nextR').addEventListener('click', () => shiftRange(1));
+$('#rangeLbl').addEventListener('click', e => {
+  const pop = $('#rangePop');
+  if (!pop.classList.contains('hidden')) { pop.classList.add('hidden'); return; }
+  $('#presets').innerHTML = PRESETS.map(([k, v]) => `<button class="preset rp ${R.preset === k ? 'on' : ''}" data-p="${k}">${v}</button>`).join('');
+  $('#cFrom').value = iso(R.from); $('#cTo').value = iso(addD(R.to, -1));
+  const r = $('#rangeBox').getBoundingClientRect();
+  pop.style.top = (r.bottom + 8 + scrollY) + 'px'; pop.style.left = Math.max(10, Math.min(innerWidth - 340, r.right - 330)) + 'px';
+  pop.classList.remove('hidden'); e.stopPropagation();
+});
+$('#presets').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; setPreset(b.dataset.p); $('#rangePop').classList.add('hidden'); render(); });
+$('#cApply').addEventListener('click', () => { const a = $('#cFrom').value, b = $('#cTo').value; if (!a || !b) return;
+  let f = new Date(a + 'T00:00'), t = addD(new Date(b + 'T00:00'), 1); if (t <= f) [f, t] = [addD(t, -1), addD(f, 1)];
+  R.from = f; R.to = t; R.preset = 'custom'; $('#rangePop').classList.add('hidden'); render(); });
+document.addEventListener('click', e => { if (!e.target.closest('#rangePop') && !e.target.closest('#rangeLbl')) $('#rangePop').classList.add('hidden'); });
+
+/* ====================== unread tracking (per device) ====================== */
+let SEEN = new Set(), WM = 0;
+function loadSeen() {
+  try { SEEN = new Set(JSON.parse(localStorage.getItem('gv-seen') || '[]')); WM = +(localStorage.getItem('gv-wm') || 0); } catch (e) {}
+  if (!WM) { WM = Math.max(0, ...ORD.map(o => +o.d)); try { localStorage.setItem('gv-wm', WM); } catch (e) {} }
+}
+const isUnread = o => +o.d > WM && !SEEN.has(o.id);
+function markSeen(id) { if (SEEN.has(id)) return; SEEN.add(id); try { localStorage.setItem('gv-seen', JSON.stringify([...SEEN].slice(-2000))); } catch (e) {} }
+function updateBadges() {
+  const u = ORD.filter(isUnread).length;
+  $('#inboxCount').textContent = u ? u : '';
+  document.title = (u ? `(${u}) ` : '') + 'Gull Valley · Orders';
+}
+
+/* ====================== app ====================== */
 function start(data, isRefresh) {
   DATA = data;
   ORD = data.orders.map(o => ({...o,
     d: new Date(o.created.replace(' ', 'T')),
-    bags: o.items.filter(i => /bag/i.test(i.u)).reduce((a, i) => a + (i.q || 0), 0),
-    lbs: o.items.filter(i => /lbs|bulk/i.test(i.u) && !/bag/i.test(i.u)).reduce((a, i) => a + (i.q || 0), 0),
+    bags: o.items.filter(i => isBag(i.u)).reduce((a, i) => a + (i.q || 0), 0),
+    lbs: o.items.filter(i => isLb(i.u)).reduce((a, i) => a + (i.q || 0), 0),
     hay: [o.customer, o.contact, o.email, o.phone, o.location, o.locationOther, o.notes, ...o.items.map(i => i.p)].join(' ').toLowerCase()
-  }));
+  })).sort((a, b) => b.d - a.d);
   $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
-  const ex = new Date(data.exportedAt);
-  $('#updated').innerHTML = '<span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#6aa632;margin-right:6px;vertical-align:1px"></span>Live · last new order synced ' + ex.toLocaleString(undefined, {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'});
-  $('#srcLine').textContent = data.orders.length + ' orders · ' + (data.form?.title || '');
-  $('#foot').textContent = 'Source: ' + data.source + '. New orders are pulled from Jotform automatically every 5 minutes and kept here permanently. This page refreshes itself every 5 minutes.';
-  if (isRefresh) { render(); return; }
-  const locs = [...new Set(ORD.map(o => o.location).filter(Boolean))].sort();
-  $('#loc').innerHTML = '<option value="">All pickup locations</option>' + locs.map(l => `<option>${esc(l)}</option>`).join('');
-  const prods = [...new Set(ORD.flatMap(o => o.items.map(i => i.p)))].sort();
-  $('#prod').innerHTML = '<option value="">Any product</option>' + prods.map(p => `<option>${esc(p)}</option>`).join('');
-  render();
+  if (!isRefresh) { loadSeen(); setPreset('week'); }
+  render(isRefresh);
 }
 
-function filtered() {
-  const q = F.q.trim().toLowerCase();
-  const now = ORD.length ? Math.max(...ORD.map(o => +o.d)) : Date.now();
-  const since = F.range === 'all' ? 0 : now - (+F.range) * 864e5;
-  return ORD.filter(o => (+o.d >= since)
-    && (!F.loc || o.location === F.loc)
-    && (!F.kind || o.kind === F.kind)
-    && (!F.prod || o.items.some(i => i.p === F.prod))
-    && (!F.st || stOf(o.id) === F.st)
-    && (!q || q.split(/\s+/).every(t => o.hay.includes(t))));
+function setView(v) {
+  VIEW = v;
+  $$('#nav .nav').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  $$('#mnav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  render(); window.scrollTo({top:0, behavior:'smooth'});
+}
+$$('#nav .nav, #mnav button').forEach(b => b.addEventListener('click', () => setView(b.dataset.v)));
+let qt; $('#q').addEventListener('input', e => { clearTimeout(qt); qt = setTimeout(() => { F.q = e.target.value; render(true); }, 160); });
+
+function render(soft) {
+  if (!DATA) return;
+  $('#rangeTxt').textContent = rangeLabel();
+  updateBadges();
+  const titles = {overview:'Overview', inbox:'Inbox', products:'Products', customers:'Customers', orders:'All orders'};
+  $('#pageTitle').textContent = titles[VIEW];
+  const v = $('#view');
+  const keep = soft && VIEW === 'inbox' ? v.querySelector('.items')?.scrollTop : null;
+  ({overview:vOverview, inbox:vInbox, products:vProducts, customers:vCustomers, orders:vOrders})[VIEW](v, soft);
+  if (keep != null && v.querySelector('.items')) v.querySelector('.items').scrollTop = keep;
 }
 
-function render() {
-  const rows = filtered();
-  const custs = new Set(rows.map(o => o.customer.toLowerCase()));
-  $('#kOrders').textContent = rows.length.toLocaleString();
-  const sc = {new:0, pending:0, done:0, cancelled:0}; rows.forEach(o => sc[stOf(o.id)]++);
-  $('#kOrdersS').innerHTML = rows.length ? `<span style="color:#47607a">${sc.new} new</span> · <span style="color:#9a6200">${sc.pending} pending</span> · <span style="color:#2f5d1e">${sc.done} done</span> · <span style="color:#a8301e">${sc.cancelled} cancelled</span>` : '';
-  $('#kCust').textContent = custs.size.toLocaleString();
-  $('#kCustS').textContent = rows.length && custs.size ? `${fmt(rows.length / custs.size)} orders per customer` : '';
-  $('#kBags').textContent = fmt(rows.reduce((a, o) => a + o.bags, 0));
-  $('#kLbs').textContent = fmt(rows.reduce((a, o) => a + o.lbs, 0));
-  drawTimeseries(rows);
-  bars('#locBars', count(rows, o => [o.location || '—']), v => { F.loc = F.loc === v ? '' : v; $('#loc').value = F.loc; render(); }, 6);
-  bars('#prodBars', count(rows, o => [...new Set(o.items.map(i => i.p))]), v => { F.prod = F.prod === v ? '' : v; $('#prod').value = F.prod; render(); }, 16);
-  table(rows);
-}
-
-function count(rows, fn) {
+/* ---------- shared analytics ---------- */
+function productStats(rows) {
   const m = new Map();
-  rows.forEach(o => fn(o).forEach(k => m.set(k, (m.get(k) || 0) + 1)));
-  return [...m.entries()].sort((a, b) => b[1] - a[1]);
+  rows.forEach(o => { const seen = new Set(); o.items.forEach(i => {
+    const p = m.get(i.p) || {p:i.p, g:i.g, orders:0, bags:0, lbs:0, qty:0, custs:new Set()};
+    if (!seen.has(i.p)) { p.orders++; seen.add(i.p); }
+    if (isBag(i.u)) p.bags += i.q || 0; else if (isLb(i.u)) p.lbs += i.q || 0; else p.qty += i.q || 0;
+    p.custs.add(o.customer.toLowerCase()); m.set(i.p, p); }); });
+  return m;
 }
-function bars(sel, entries, onClick, max) {
-  const el = $(sel), top = entries.slice(0, max), hi = top[0]?.[1] || 1;
-  el.innerHTML = top.length ? top.map(([k, n]) => `<div class="hbar" data-v="${esc(k)}" title="${esc(k)}" style="break-inside:avoid;margin-bottom:7px"><span class="t">${esc(k)}</span><span class="b"><i style="width:${(n / hi * 100).toFixed(1)}%"></i></span><span class="n">${n}</span></div>`).join('') : '<div class="empty">No data</div>';
-  el.querySelectorAll('.hbar').forEach(b => b.addEventListener('click', () => onClick(b.dataset.v)));
+const ALLPRODS = () => { const m = new Map(); ORD.forEach(o => o.items.forEach(i => m.set(i.p, i.g))); return m; };
+function deltaHTML(a, b, invert) {
+  if (!b && !a) return `<span class="delta flat">—</span>`;
+  if (!b) return `<span class="delta up">▲ new</span>`;
+  const pct = Math.round((a - b) / b * 100);
+  if (pct === 0) return `<span class="delta flat">● 0%</span>`;
+  return `<span class="delta ${pct > 0 ? 'up' : 'down'}">${pct > 0 ? '▲' : '▼'} ${Math.abs(pct)}%</span>`;
 }
 
-function drawTimeseries(rows) {
-  const svg = $('#ts'), W = svg.clientWidth || 600, H = 220, P = {l:34, r:8, t:10, b:26};
-  if (!rows.length) { svg.innerHTML = ''; return; }
-  const span = (Math.max(...rows.map(o => +o.d)) - Math.min(...rows.map(o => +o.d))) / 864e5;
-  const monthly = span > 200;
-  $('#tsLabel').textContent = monthly ? 'per month' : 'per week';
-  const keyOf = d => { if (monthly) return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
-    const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x.toISOString().slice(0, 10); };
-  const m = new Map(); rows.forEach(o => { const k = keyOf(o.d); m.set(k, (m.get(k) || 0) + 1); });
-  const have = [...m.keys()].sort(), keys = [];
-  if (monthly) { let [y, mo] = have[0].split('-').map(Number); const [y2, m2] = have[have.length - 1].split('-').map(Number);
-    while (y < y2 || (y === y2 && mo <= m2)) { keys.push(y + '-' + String(mo).padStart(2, '0')); if (++mo > 12) { mo = 1; y++; } } }
-  else { for (let d = new Date(have[0] + 'T00:00'); d <= new Date(have[have.length - 1] + 'T00:00'); d.setDate(d.getDate() + 7)) keys.push(keyOf(d)); }
-  const vals = keys.map(k => m.get(k) || 0), hi = Math.max(1, ...vals);
-  const bw = (W - P.l - P.r) / keys.length, ih = H - P.t - P.b;
-  const label = k => monthly ? new Date(k + '-01T00:00').toLocaleDateString(undefined, {month:'short'}) : new Date(k + 'T00:00').toLocaleDateString(undefined, {month:'short', day:'numeric'});
-  const every = Math.ceil(keys.length / Math.max(1, Math.floor((W - P.l) / 60)));
+/* ---------- OVERVIEW ---------- */
+function vOverview(v) {
+  const rows = cur(), pr = prev();
+  const custs = new Set(rows.map(o => o.customer.toLowerCase())), pcusts = new Set(pr.map(o => o.customer.toLowerCase()));
+  const sum = (a, k) => a.reduce((s, o) => s + o[k], 0);
+  const ps = productStats(rows), list = [...ps.values()].sort((a, b) => b.orders - a.orders || (b.bags + b.lbs) - (a.bags + a.lbs));
+  const top = list[0], low = list.length > 1 ? list[list.length - 1] : null;
+  const days = Math.round((R.to - R.from) / DAY);
+  const hr = new Date().getHours(), greet = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
+  const name = myName();
+  const pct = pr.length ? Math.round((rows.length - pr.length) / pr.length * 100) : null;
+  const sc = {new:0, pending:0, done:0, cancelled:0}; rows.forEach(o => sc[stOf(o.id)]++);
+  v.innerHTML = `<div class="page">
+    <div class="hero">
+      <div class="eyebrow">${esc(rangeSub())}</div>
+      <h2>${greet}${name ? ', ' + esc(name) : ''} 👋</h2>
+      <p>${rows.length ? `<span class="hl">${rows.length} order${rows.length > 1 ? 's' : ''}</span> from <span class="hl">${custs.size} customer${custs.size > 1 ? 's' : ''}</span> ${R.preset === 'week' ? 'this week' : 'in this period'}${pct !== null ? `, ${pct >= 0 ? 'up' : 'down'} <span class="hl">${Math.abs(pct)}%</span> on the previous ${days === 7 ? 'week' : days + ' days'}` : ''}. ${top ? `Best seller: <span class="hl">${EMO(top.p)} ${esc(top.p)}</span>.` : ''} ${sc.new ? `<span class="hl">${sc.new}</span> still need${sc.new === 1 ? 's' : ''} a status.` : ''}` : `No orders in this period yet. Use the arrows or date picker above to look at another week. 🌱`}</p>
+    </div>
+    <div class="grid g4">
+      ${kpi('🧾', 'var(--mint)', 'Orders', rows.length, pr.length)}
+      ${kpi('🤝', 'var(--sun-l)', 'Customers', custs.size, pcusts.size)}
+      ${kpi('🛍️', 'var(--tomato-l)', 'Large bags', sum(rows, 'bags'), sum(pr, 'bags'), 1)}
+      ${kpi('⚖️', 'var(--sky-l)', 'Bulk lbs', sum(rows, 'lbs'), sum(pr, 'lbs'), 1)}
+    </div>
+    <div class="grid g2 mt">
+      <div class="card"><div class="between"><div><h3>Orders over time</h3><p class="hint">${days <= 62 ? 'Per day' : days <= 400 ? 'Per week' : 'Per month'} · hover a bar for details, click to open those orders</p></div>
+        <div class="legend"><span><i style="background:var(--green)"></i>This period</span><span><i style="background:#cfe3b6"></i>Previous</span></div></div>
+        <svg class="chart" id="tsChart"></svg></div>
+      <div class="card"><h3>Order status</h3><p class="hint">Click a status to see those orders in the inbox</p>
+        <div class="donut-wrap"><svg width="150" height="150" viewBox="0 0 42 42" id="donut"></svg><div class="donut-legend" id="dleg"></div></div></div>
+    </div>
+    <div class="grid g3 mt">
+      <div class="card hov"><div class="between"><h3>🏆 Top sellers</h3><button class="btn btn-soft rp" data-go="products" style="padding:6px 10px;font-size:12px">See all</button></div><p class="hint">Most-ordered products this period</p><div id="topP"></div></div>
+      <div class="card hov"><div class="between"><h3>🐢 Slowest sellers</h3><button class="btn btn-soft rp" data-go="products" style="padding:6px 10px;font-size:12px">See all</button></div><p class="hint">Ordered least (but at least once)</p><div id="lowP"></div></div>
+      <div class="card hov"><h3>📍 Pickup locations</h3><p class="hint">Where orders are going</p><div id="locs"></div></div>
+    </div>
+    <div class="grid g11 mt">
+      <div class="card"><h3>📅 Busiest days</h3><p class="hint">Orders by day of the week</p><svg class="chart" id="wdChart" style="height:190px"></svg></div>
+      <div class="card"><div class="between"><h3>📥 Latest orders</h3><button class="btn btn-soft rp" data-go="inbox" style="padding:6px 10px;font-size:12px">Open inbox</button></div><p class="hint">Most recent first</p><div id="latest"></div></div>
+    </div>
+    <p class="muted mt" style="font-size:12px">Live from Jotform · new orders sync every few minutes and are kept permanently · ${ORD.length} orders total</p>
+  </div>`;
+  $$('#view .kpi .v').forEach(el => countUp(el, +el.dataset.to, el.dataset.dec === '1'));
+  v.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => setView(b.dataset.go)));
+  drawTS(rows, pr); drawDonut(sc); drawWeekdays(rows);
+  const maxO = list[0]?.orders || 1;
+  $('#topP').innerHTML = list.slice(0, 5).map((p, i) => prodRow(p, i + 1, p.orders, maxO, `${p.orders} order${p.orders > 1 ? 's' : ''}`)).join('') || emptyBox('No products yet');
+  $('#lowP').innerHTML = (list.length > 1 ? list.slice().reverse().slice(0, 5) : []).map((p, i) => prodRow(p, list.length - i, p.orders, maxO, `${p.orders} order${p.orders > 1 ? 's' : ''}`)).join('') || emptyBox('Not enough data');
+  const lm = new Map(); rows.forEach(o => lm.set(o.location || '—', (lm.get(o.location || '—') || 0) + 1));
+  const ll = [...lm.entries()].sort((a, b) => b[1] - a[1]), lmax = ll[0]?.[1] || 1;
+  $('#locs').innerHTML = ll.slice(0, 6).map(([k, n]) => `<div class="prow" style="grid-template-columns:38px 1fr auto"><div class="pemo">📍</div><div><div class="pname" style="font-size:13.5px">${esc(k.replace('Already have arrangement for delivery from Gull Valley Greenhouses', 'Delivery from Gull Valley'))}</div><div class="pbar"><i style="width:${n / lmax * 100}%"></i></div></div><div class="pval">${n}</div></div>`).join('') || emptyBox('No orders');
+  $('#latest').innerHTML = rows.slice(0, 5).map(o => `<div class="prow" data-oid="${esc(o.id)}" style="grid-template-columns:42px 1fr auto">${avatar(o.customer)}<div><div class="pname">${esc(o.customer)}</div><div class="pmeta">${o.items.slice(0, 5).map(i => EMO(i.p)).join(' ')} · ${o.items.length} item${o.items.length !== 1 ? 's' : ''} · ${ago(o.d)}</div></div>${stBadge(stOf(o.id))}</div>`).join('') || emptyBox('No orders in this period');
+  v.querySelectorAll('#latest [data-oid]').forEach(r => r.addEventListener('click', () => { SEL = r.dataset.oid; setView('inbox'); }));
+  v.querySelectorAll('#topP .prow, #lowP .prow').forEach(r => r.addEventListener('click', () => { F.q = r.dataset.p; $('#q').value = r.dataset.p; setView('inbox'); }));
+}
+const emptyBox = t => `<div class="empty"><div class="big">🌱</div>${t}</div>`;
+function kpi(ic, bg, l, a, b, dec) {
+  return `<div class="card kpi hov"><div class="ic" style="background:${bg}">${ic}</div><div class="l">${l}</div><div class="v" data-to="${a}" data-dec="${dec ? 1 : 0}">0</div><div>${deltaHTML(a, b)}<span class="vs">vs ${dec ? fmt(b) : b} before</span></div></div>`;
+}
+function prodRow(p, rank, val, max, label) {
+  return `<div class="prow" data-p="${esc(p.p)}" style="grid-template-columns:24px 38px 1fr auto"><div class="rank">${rank}</div><div class="pemo">${EMO(p.p)}</div><div><div class="pname">${esc(p.p)}</div><div class="pbar"><i style="width:${Math.max(4, val / max * 100)}%"></i></div></div><div class="pval">${label}</div></div>`;
+}
+function bucketer() {
+  const days = Math.round((R.to - R.from) / DAY);
+  if (days <= 62) return {key:d => iso(sod(d)), step:d => addD(d, 1), start:sod(R.from), lbl:d => fmtD(d, days <= 8 ? {weekday:'short', day:'numeric'} : {month:'short', day:'numeric'}), unit:'day'};
+  if (days <= 400) return {key:d => iso(monday(d)), step:d => addD(d, 7), start:monday(R.from), lbl:d => fmtD(d), unit:'week'};
+  return {key:d => `${d.getFullYear()}-${d.getMonth()}`, step:d => new Date(d.getFullYear(), d.getMonth() + 1, 1), start:new Date(R.from.getFullYear(), R.from.getMonth(), 1), lbl:d => d.toLocaleDateString(undefined, {month:'short', year:'2-digit'}), unit:'month'};
+}
+function drawTS(rows, pr) {
+  const svg = $('#tsChart'); if (!svg) return;
+  const W = svg.clientWidth || 700, H = 240, P = {l:30, r:6, t:12, b:28};
+  const B = bucketer(), buckets = [];
+  for (let d = B.start; d < R.to; d = B.step(d)) buckets.push(d);
+  const cnt = new Map(); rows.forEach(o => { const k = B.key(o.d); cnt.set(k, (cnt.get(k) || 0) + 1); });
+  const span = R.to - R.from, pc = new Map(); pr.forEach(o => { const k = B.key(new Date(+o.d + span)); pc.set(k, (pc.get(k) || 0) + 1); });
+  const vals = buckets.map(d => cnt.get(B.key(d)) || 0), pvals = buckets.map(d => pc.get(B.key(d)) || 0);
+  const hi = Math.max(1, ...vals, ...pvals), ih = H - P.t - P.b, bw = (W - P.l - P.r) / Math.max(1, buckets.length);
   let g = '';
-  [0, .5, 1].forEach(f => { const y = P.t + ih - ih * f; g += `<line x1="${P.l}" x2="${W - P.r}" y1="${y}" y2="${y}" stroke="#e3e7dc"/><text x="${P.l - 6}" y="${y + 4}" font-size="11" text-anchor="end" fill="#6b7563">${Math.round(hi * f)}</text>`; });
-  keys.forEach((k, i) => {
-    const h = vals[i] / hi * ih, x = P.l + i * bw + bw * .15, y = P.t + ih - h;
-    g += `<rect x="${x}" y="${y}" width="${Math.max(1, bw * .7)}" height="${h}" rx="3" fill="#6aa632"><title>${label(k)}: ${vals[i]} orders</title></rect>`;
-    if (i % every === 0) g += `<text x="${x + bw * .35}" y="${H - 8}" font-size="11" text-anchor="middle" fill="#6b7563">${label(k)}</text>`;
+  [0, .5, 1].forEach(f => { const y = P.t + ih - ih * f; g += `<line x1="${P.l}" x2="${W - P.r}" y1="${y}" y2="${y}" stroke="#edf1e6"/><text x="${P.l - 6}" y="${y + 4}" font-size="11" text-anchor="end" fill="#8a9480">${Math.round(hi * f)}</text>`; });
+  const every = Math.ceil(buckets.length / Math.max(1, Math.floor((W - P.l) / 64)));
+  buckets.forEach((d, i) => {
+    const x = P.l + i * bw, w = Math.max(2, bw * .62), cx = x + (bw - w) / 2;
+    const ph = pvals[i] / hi * ih, h = vals[i] / hi * ih;
+    g += `<rect x="${cx}" y="${P.t + ih - ph}" width="${w}" height="${ph}" rx="4" fill="#dcebc9"/>`;
+    g += `<rect class="bar" data-i="${i}" x="${cx + w * .18}" y="${P.t + ih - h}" width="${w * .64}" height="${h}" rx="4" fill="url(#gg)" data-tip="<b>${esc(B.lbl(d))}</b><br>${vals[i]} order${vals[i] !== 1 ? 's' : ''} · previous ${pvals[i]}"><animate attributeName="height" from="0" to="${h}" dur=".6s" fill="freeze"/><animate attributeName="y" from="${P.t + ih}" to="${P.t + ih - h}" dur=".6s" fill="freeze"/></rect>`;
+    if (i % every === 0) g += `<text x="${x + bw / 2}" y="${H - 8}" font-size="11" text-anchor="middle" fill="#8a9480">${esc(B.lbl(d))}</text>`;
   });
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = `<defs><linearGradient id="gg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8dc63f"/><stop offset="1" stop-color="#2f5d1e"/></linearGradient></defs>` + g;
+  svg.querySelectorAll('.bar').forEach(b => b.addEventListener('click', () => {
+    const d = buckets[+b.dataset.i]; R.from = d; R.to = B.step(d); R.preset = 'custom'; setView('inbox');
+  }));
+}
+function drawDonut(sc) {
+  const total = Object.values(sc).reduce((a, b) => a + b, 0), svg = $('#donut'); if (!svg) return;
+  let off = 25, g = `<circle cx="21" cy="21" r="15.9" fill="none" stroke="#f0f3ea" stroke-width="5"/>`;
+  Object.entries(sc).forEach(([k, n]) => { if (!n) return; const p = n / total * 100;
+    g += `<circle cx="21" cy="21" r="15.9" fill="none" stroke="${ST_COL[k]}" stroke-width="5" stroke-dasharray="${p} ${100 - p}" stroke-dashoffset="${off}" data-tip="${ST_LABEL[k]}: ${n}" style="cursor:pointer" data-st="${k}"><animate attributeName="stroke-dasharray" from="0 100" to="${p} ${100 - p}" dur=".7s" fill="freeze"/></circle>`; off -= p; });
+  g += `<text x="21" y="20.5" text-anchor="middle" font-size="8" font-weight="800" font-family="Raleway,Inter,system-ui,sans-serif" fill="#1b2616">${total}</text><text x="21" y="26" text-anchor="middle" font-size="3" fill="#6b7563">orders</text>`;
+  svg.innerHTML = g;
+  $('#dleg').innerHTML = Object.entries(sc).map(([k, n]) => `<div class="dl" data-st="${k}"><i style="background:${ST_COL[k]}"></i>${ST_EMO[k]} ${ST_LABEL[k]}<b>${n}</b></div>`).join('');
+  $$('#view [data-st]').forEach(e => e.addEventListener('click', () => { UI.inboxSt = e.dataset.st; setView('inbox'); }));
+}
+function drawWeekdays(rows) {
+  const svg = $('#wdChart'); if (!svg) return;
+  const W = svg.clientWidth || 500, H = 190, P = {l:8, r:8, t:18, b:26};
+  const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], c = Array(7).fill(0);
+  rows.forEach(o => c[(o.d.getDay() + 6) % 7]++);
+  const hi = Math.max(1, ...c), ih = H - P.t - P.b, bw = (W - P.l - P.r) / 7, best = c.indexOf(Math.max(...c));
+  let g = '';
+  c.forEach((n, i) => { const h = n / hi * ih, x = P.l + i * bw + bw * .18, w = bw * .64;
+    g += `<rect class="bar" x="${x}" y="${P.t + ih - h}" width="${w}" height="${h}" rx="8" fill="${i === best && n ? '#d9412b' : '#8dc63f'}" opacity="${i === best || !n ? 1 : .75}" data-tip="${names[i]}: ${n} order${n !== 1 ? 's' : ''}"><animate attributeName="height" from="0" to="${h}" dur=".6s" fill="freeze"/><animate attributeName="y" from="${P.t + ih}" to="${P.t + ih - h}" dur=".6s" fill="freeze"/></rect>
+      <text x="${x + w / 2}" y="${P.t + ih - h - 5}" font-size="11" font-weight="700" text-anchor="middle" fill="#1b2616">${n || ''}</text>
+      <text x="${x + w / 2}" y="${H - 8}" font-size="11.5" text-anchor="middle" fill="${i === best && n ? '#d9412b' : '#8a9480'}" font-weight="${i === best ? 700 : 500}">${names[i]}</text>`; });
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = g;
 }
 
-/* ---------- tables ---------- */
-const fmtDate = d => d.toLocaleDateString(undefined, {year:'numeric', month:'short', day:'numeric'});
-const pickup = o => [o.pickupDate && new Date(o.pickupDate + 'T00:00').toLocaleDateString(undefined, {month:'short', day:'numeric'}), o.pickupTime].filter(Boolean).join(' · ');
-
-function datasets(rows) {
-  if (view === 'orders') return {
-    cols: [['status','Status'],['created','Submitted'],['customer','Customer'],['kind','Type'],['location','Pickup'],['pickupDate','Pickup date'],['nItems','Items','num'],['bags','Bags','num'],['lbs','Lbs','num'],['products','Products']],
-    rows: rows.map(o => ({_o:o, status:['new','pending','done','cancelled'].indexOf(stOf(o.id)), created:o.d, customer:o.customer, kind:o.kind, location:o.location + (o.locationOther ? ` (${o.locationOther})` : ''), pickupDate:o.pickupDate, nItems:o.items.length, bags:o.bags, lbs:o.lbs, products:o.items.map(i => i.p).join(', ')})),
-    cell: (r, c) => c === 'status' ? (TOKEN ? `<select class="st st-${stOf(r._o.id)}" data-sid="${esc(r._o.id)}" onclick="event.stopPropagation()">${Object.entries(ST_LABEL).map(([k, v]) => `<option value="${k}"${k === stOf(r._o.id) ? ' selected' : ''}>${v}</option>`).join('')}</select>` : stBadge(stOf(r._o.id))) : c === 'created' ? fmtDate(r.created) : c === 'kind' ? `<span class="tag ${r.kind === 'Individual' ? 'ind' : ''}">${esc(r.kind)}</span>` : c === 'pickupDate' ? esc(pickup(r._o)) : c === 'products' ? `<span title="${esc(r.products)}">${esc(r.products.length > 60 ? r.products.slice(0, 60) + '…' : r.products)}</span>` : (c === 'bags' || c === 'lbs') ? (r[c] ? fmt(r[c]) : '') : esc(r[c])
-  };
-  if (view === 'customers') {
-    const m = new Map();
-    rows.forEach(o => { const k = o.customer.toLowerCase(); const c = m.get(k) || {customer:o.customer, kind:o.kind, email:o.email, phone:o.phone, orders:0, bags:0, lbs:0, first:o.d, last:o.d, prods:new Map(), locs:new Map()};
-      c.orders++; c.bags += o.bags; c.lbs += o.lbs; if (o.d < c.first) c.first = o.d; if (o.d > c.last) { c.last = o.d; c.email = o.email; c.phone = o.phone; }
-      o.items.forEach(i => c.prods.set(i.p, (c.prods.get(i.p) || 0) + 1)); c.locs.set(o.location, (c.locs.get(o.location) || 0) + 1); m.set(k, c); });
-    return {
-      cols: [['customer','Customer'],['kind','Type'],['orders','Orders','num'],['last','Last order'],['first','First order'],['bags','Bags','num'],['lbs','Lbs','num'],['loc','Usual pickup'],['top','Favourite products'],['email','Email'],['phone','Phone']],
-      rows: [...m.values()].map(c => ({...c, loc:[...c.locs.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || '', top:[...c.prods.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]).join(', ')})),
-      cell: (r, c) => (c === 'last' || c === 'first') ? fmtDate(r[c]) : c === 'kind' ? `<span class="tag ${r.kind === 'Individual' ? 'ind' : ''}">${esc(r.kind)}</span>` : (c === 'bags' || c === 'lbs') ? (r[c] ? fmt(r[c]) : '') : c === 'email' ? `<a href="mailto:${esc(r.email)}" onclick="event.stopPropagation()">${esc(r.email)}</a>` : esc(r[c])
-    };
-  }
-  const m = new Map();
-  rows.forEach(o => { const seen = new Set(); o.items.forEach(i => { const p = m.get(i.p) || {product:i.p, group:i.g, orders:0, bags:0, lbs:0, other:0, custs:new Set(), last:o.d};
-    if (!seen.has(i.p)) { p.orders++; seen.add(i.p); } if (/bag/i.test(i.u)) p.bags += i.q || 0; else if (/lbs|bulk/i.test(i.u)) p.lbs += i.q || 0; else p.other += i.q || 0;
-    p.custs.add(o.customer.toLowerCase()); if (o.d > p.last) p.last = o.d; m.set(i.p, p); }); });
-  return {
-    cols: [['product','Product'],['group','Category'],['orders','Orders','num'],['customers','Customers','num'],['bags','Large bags','num'],['lbs','Bulk lbs','num'],['other','Other qty','num'],['last','Last ordered']],
-    rows: [...m.values()].map(p => ({...p, customers:p.custs.size})),
-    cell: (r, c) => c === 'last' ? fmtDate(r.last) : (c === 'bags' || c === 'lbs' || c === 'other') ? (r[c] ? fmt(r[c]) : '') : esc(r[c])
-  };
+/* ---------- INBOX ---------- */
+function vInbox(v, soft) {
+  const rows = cur();
+  const counts = {all:rows.length, new:0, pending:0, done:0, cancelled:0}; rows.forEach(o => counts[stOf(o.id)]++);
+  const list = UI.inboxSt === 'all' ? rows : rows.filter(o => stOf(o.id) === UI.inboxSt);
+  if (!SEL || !list.find(o => o.id === SEL)) SEL = (list[0] || {}).id || null;
+  if (soft && v.querySelector('.inbox')) { fillInbox(list, counts); return; }
+  v.innerHTML = `<div class="page"><div class="inbox">
+    <div class="card ilist"><div class="head"><div class="ifilters" id="ifilters"></div></div><div class="items" id="items"></div></div>
+    <div class="card idetail" id="detail"></div>
+  </div></div>`;
+  fillInbox(list, counts);
 }
-
-let current = null;
-function table(rows) {
-  const ds = datasets(rows), [sk, sd] = sort[view];
-  ds.rows.sort((a, b) => { const x = a[sk], y = b[sk]; return (x > y ? 1 : x < y ? -1 : 0) * sd; });
-  current = ds;
-  const head = '<thead><tr>' + ds.cols.map(([k, t, n]) => `<th data-k="${k}" class="${n || ''}">${t}${k === sk ? `<span class="ar">${sd > 0 ? '▲' : '▼'}</span>` : ''}</th>`).join('') + '</tr></thead>';
-  const body = ds.rows.length ? ds.rows.map((r, i) => `<tr data-i="${i}">` + ds.cols.map(([k, , n]) => `<td class="${n || ''}">${ds.cell(r, k)}</td>`).join('') + '</tr>').join('')
-    : `<tr><td colspan="${ds.cols.length}" class="empty">No matching ${view}.</td></tr>`;
-  $('#tbl').innerHTML = head + '<tbody>' + body + '</tbody>';
-  $('#tbl').querySelectorAll('th').forEach(th => th.addEventListener('click', () => { const k = th.dataset.k; sort[view] = [k, sort[view][0] === k ? -sort[view][1] : (typeof ds.rows[0]?.[k] === 'string' ? 1 : -1)]; render(); }));
-  $('#tbl').querySelectorAll('select[data-sid]').forEach(sel => sel.addEventListener('change', async e => {
-    e.stopPropagation(); sel.disabled = true;
-    const ok = await setStatus(sel.dataset.sid, sel.value);
-    if (!ok) render();
-  }));
-  $('#tbl').querySelectorAll('tbody tr[data-i]').forEach(tr => tr.addEventListener('click', () => {
-    const r = ds.rows[+tr.dataset.i];
-    if (view === 'orders') openOrder(r._o);
-    else if (view === 'customers') { F.q = r.customer; $('#q').value = r.customer; setView('orders'); }
-    else { F.prod = r.product; $('#prod').value = r.product; setView('orders'); }
-  }));
+function fillInbox(list, counts) {
+  $('#ifilters').innerHTML = [['all', 'All'], ['new', 'New'], ['pending', 'Pending'], ['done', 'Done'], ['cancelled', 'Cancelled']].map(([k, l]) => `<button class="rp ${UI.inboxSt === k ? 'on' : ''}" data-f="${k}">${k !== 'all' ? ST_EMO[k] + ' ' : ''}${l}<b>${counts[k]}</b></button>`).join('');
+  $$('#ifilters button').forEach(b => b.addEventListener('click', () => { UI.inboxSt = b.dataset.f; SEL = null; render(true); }));
+  $('#items').innerHTML = list.length ? list.map(o => `<div class="mail ${o.id === SEL ? 'sel' : ''} ${isUnread(o) ? 'unread' : ''}" data-id="${esc(o.id)}">
+      ${avatar(o.customer)}
+      <div style="min-width:0"><div class="who">${esc(o.customer)}</div><div class="snip">${esc(o.items.map(i => i.p).join(', ') || o.notes || 'No items listed')}</div><div class="emos">${[...new Set(o.items.map(i => EMO(i.p)))].slice(0, 7).join('')}</div></div>
+      <div class="when">${ago(o.d)}<br>${stBadge(stOf(o.id))}</div></div>`).join('') : emptyBox(`No ${UI.inboxSt === 'all' ? '' : ST_LABEL[UI.inboxSt].toLowerCase() + ' '}orders in ${esc(rangeLabel().toLowerCase())}.<br><span style="font-size:13px">Try another date range above.</span>`);
+  $$('#items .mail').forEach(m => m.addEventListener('click', () => { SEL = m.dataset.id; $$('#items .mail').forEach(x => x.classList.toggle('sel', x === m)); m.classList.remove('unread'); openDetail(); if (innerWidth < 860) { $('.ilist').classList.add('mobile-hide'); $('#detail').classList.remove('mobile-hide'); } }));
+  openDetail();
 }
-
-function setView(v) { view = v; document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.t === v)); render(); }
-
-function openOrder(o) {
-  const groups = {};
-  o.items.forEach(i => (groups[i.g] = groups[i.g] || []).push(i));
+function openDetail() {
+  const el = $('#detail'); if (!el) return;
+  const o = ORD.find(x => x.id === SEL);
+  if (!o) { el.innerHTML = emptyBox('Select an order to see the details'); return; }
+  markSeen(o.id); updateBadges();
+  const s = stOf(o.id), st = STATUS[o.id];
+  const groups = {}; o.items.forEach(i => (groups[i.g] = groups[i.g] || []).push(i));
   const slot = o.slot ? new Date(o.slot.replace(' ', 'T')).toLocaleString(undefined, {weekday:'short', month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}) : '';
-  $('#panel').innerHTML = `
-    <button class="btn btn-ghost close" id="x" type="button">Close</button>
-    <h2>${esc(o.customer)}</h2>
-    <div class="meta" data-oid="${esc(o.id)}">Order #${esc(o.id)} · ${o.form === 'new' ? 'current form' : 'previous form'} · submitted ${o.d.toLocaleString(undefined, {dateStyle:'medium', timeStyle:'short'})}</div>
-    <div class="stbox">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>Order status</b>${stBadge(stOf(o.id))}</div>
-      ${TOKEN ? `<div class="stbtns">${['pending','done','cancelled'].map(k => `<button type="button" class="stbtn ${k} ${stOf(o.id) === k ? 'on' : ''}" data-set="${k}">${ST_LABEL[k]}</button>`).join('')}${stOf(o.id) !== 'new' ? `<button type="button" class="stbtn new" data-set="new" title="Clear the status">Reset to New</button>` : ''}</div>
-      <input class="input" id="stNote" placeholder="Optional note for teammates (e.g. picked up by Jane, out of kale)" maxlength="200">` : `<div style="font-size:13px;color:var(--muted);margin-top:6px">Status saving isn't set up yet — an admin can turn it on in <b>Team settings</b>.</div>`}
-      ${STATUS[o.id] ? `<div class="hist">${[...(STATUS[o.id].log || [])].reverse().map(h => `<div>${stBadge(h.s)} by <b>${esc(h.by)}</b> · ${new Date(h.at).toLocaleString(undefined, {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'})}${h.note ? ` — ${esc(h.note)}` : ''}</div>`).join('')}</div>` : ''}
+  const pick = [o.pickupDate && new Date(o.pickupDate + 'T00:00').toLocaleDateString(undefined, {weekday:'short', month:'short', day:'numeric'}), o.pickupTime].filter(Boolean).join(' · ');
+  el.innerHTML = `
+    <div class="dhead">
+      <div class="row">${avatar(o.customer)}<div style="min-width:0"><h2>${esc(o.customer)}</h2><div class="dmeta">${o.kind ? esc(o.kind) + ' · ' : ''}Order #${esc(o.id.slice(-6))} · ${o.d.toLocaleString(undefined, {dateStyle:'medium', timeStyle:'short'})}</div></div>
+        <div style="margin-left:auto">${stBadge(s)}</div></div>
+      <div class="dact">
+        ${o.email ? `<a class="btn btn-ghost rp" href="mailto:${esc(o.email)}?subject=${encodeURIComponent('Your Gull Valley order')}">✉️ Email</a>` : ''}
+        ${o.phone ? `<a class="btn btn-ghost rp" href="tel:${esc(o.phone.replace(/[^\d+]/g, ''))}">📞 ${esc(o.phone)}</a>` : ''}
+        ${innerWidth < 860 ? `<button class="btn btn-soft rp" id="backList">← Back</button>` : ''}
+      </div>
     </div>
-    <div class="kv">
-      <div>Type</div><div><span class="tag ${o.kind === 'Individual' ? 'ind' : ''}">${esc(o.kind)}</span></div>
-      ${o.contact ? `<div>Contact</div><div>${esc(o.contact)}</div>` : ''}
-      <div>Email</div><div><a href="mailto:${esc(o.email)}">${esc(o.email)}</a></div>
-      <div>Phone</div><div><a href="tel:${esc(o.phone.replace(/[^\d+]/g, ''))}">${esc(o.phone)}</a></div>
-      <div>Pickup location</div><div>${esc(o.location)}${o.locationOther ? ` — ${esc(o.locationOther)}` : ''}</div>
-      <div>Pickup date / time</div><div>${esc(pickup(o)) || '—'}</div>
-      ${slot ? `<div>Booked time slot</div><div>${esc(slot)}</div>` : ''}
-    </div>
-    <h3 style="margin:0 0 8px">Items (${o.items.length})</h3>
-    ${Object.entries(groups).map(([g, its]) => `
-      <table style="margin-bottom:12px"><thead><tr><th style="cursor:default">${esc(g)}</th><th style="cursor:default">Unit</th><th class="num" style="cursor:default">Qty</th></tr></thead>
-      <tbody>${its.map(i => `<tr style="cursor:default"><td>${esc(i.p)}</td><td>${esc(i.u)}</td><td class="num">${esc(i.r)}</td></tr>`).join('')}</tbody></table>`).join('') || '<p class="empty">No quantities entered.</p>'}
-    ${o.notes ? `<h3 style="margin:16px 0 8px">Customer notes</h3><div class="note">${esc(o.notes)}</div>` : ''}`;
-  $('#drawer').classList.remove('hidden');
-  $('#x').addEventListener('click', closeDrawer);
-  $('#panel').querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', async () => {
-    $('#panel').querySelectorAll('[data-set]').forEach(x => x.disabled = true);
-    const ok = await setStatus(o.id, b.dataset.set, ($('#stNote')?.value || '').trim());
-    openOrder(ORD.find(x => x.id === o.id) || o);
+    <div class="dbody">
+      <h4 style="margin:0 0 10px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Order status</h4>
+      ${TOKEN ? `<div class="stpick">${['new', 'pending', 'done', 'cancelled'].map(k => `<button class="stbtn rp ${k} ${s === k ? 'on' : ''}" data-set="${k}"><span class="e">${ST_EMO[k]}</span>${ST_LABEL[k]}</button>`).join('')}</div>
+        <input class="input mt" id="stNote" placeholder="Add a note for the team (optional), e.g. picked up by Jane" maxlength="200" style="margin-top:10px">`
+        : `<div class="note">Status saving isn't set up yet. An admin can turn it on in Team settings.</div>`}
+      ${st && st.log && st.log.length ? `<div class="hist">${[...st.log].reverse().map(h => `<div>${ST_EMO[h.s]} <b>${ST_LABEL[h.s]}</b> by <b>${esc(h.by)}</b> · ${ago(new Date(h.at))}${h.note ? ` · “${esc(h.note)}”` : ''}</div>`).join('')}</div>` : ''}
+      <div class="info">
+        <div><small>Pickup</small><b>${esc((o.location || '—').replace('Already have arrangement for delivery from Gull Valley Greenhouses', 'Delivery from Gull Valley'))}${o.locationOther ? ' · ' + esc(o.locationOther) : ''}</b></div>
+        <div><small>Pickup date / time</small><b>${esc(pick || '—')}</b></div>
+        <div><small>Booked slot</small><b>${esc(slot || '—')}</b></div>
+        ${o.contact ? `<div><small>Contact</small><b>${esc(o.contact)}</b></div>` : ''}
+        <div><small>Email</small><b style="word-break:break-all">${esc(o.email || '—')}</b></div>
+        <div><small>Source</small><b>${o.form === 'new' ? 'Current form' : 'Previous form'}</b></div>
+      </div>
+      <h4 style="margin:6px 0 0;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Items · ${o.items.length}</h4>
+      ${Object.entries(groups).map(([g, its]) => `<div class="igroup"><h4>${CAT_EMO[g] || '🌱'} ${esc(g)}</h4>${its.map(i => `<div class="iline"><div class="pemo">${EMO(i.p)}</div><div><div class="pname">${esc(i.p)}</div><div class="u">${esc(i.u)}</div></div><div class="q">${esc(i.r)}</div></div>`).join('')}</div>`).join('') || emptyBox('No quantities entered')}
+      ${o.notes ? `<h4 style="margin:18px 0 8px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Customer notes</h4><div class="note">💬 ${esc(o.notes)}</div>` : ''}
+    </div>`;
+  el.scrollTop = 0;
+  el.querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', async () => {
+    if (b.classList.contains('on')) return;
+    el.querySelectorAll('[data-set]').forEach(x => x.disabled = true); b.innerHTML = '<span class="e">⏳</span>Saving…';
+    await setStatus(o.id, b.dataset.set, ($('#stNote')?.value || '').trim());
+    openDetail();
   }));
+  $('#backList')?.addEventListener('click', () => { $('.ilist').classList.remove('mobile-hide'); el.classList.add('mobile-hide'); });
 }
-function closeDrawer() { $('#drawer').classList.add('hidden'); }
-$('#drawer').addEventListener('click', e => { if (e.target.id === 'drawer') closeDrawer(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
-
-/* ---------- csv ---------- */
-$('#csv').addEventListener('click', () => {
-  const rows = filtered();
-  let lines;
-  if (view === 'orders') {
-    lines = [['Order ID','Status','Status by','Status updated','Submitted','Customer','Contact','Type','Email','Phone','Pickup location','Location detail','Pickup date','Pickup time','Booked slot','Product','Category','Unit','Quantity','Notes']];
-    rows.forEach(o => (o.items.length ? o.items : [{p:'', g:'', u:'', r:''}]).forEach(i => lines.push([o.id, ST_LABEL[stOf(o.id)], STATUS[o.id]?.by || '', STATUS[o.id]?.at || '', o.created, o.customer, o.contact, o.kind, o.email, o.phone, o.location, o.locationOther, o.pickupDate, o.pickupTime, o.slot, i.p, i.g, i.u, i.r, o.notes])));
-  } else {
-    const ds = current;
-    lines = [ds.cols.map(c => c[1])].concat(ds.rows.map(r => ds.cols.map(([k]) => r[k] instanceof Date ? r[k].toISOString().slice(0, 10) : typeof r[k] === 'number' ? Math.round(r[k] * 10) / 10 : r[k])));
-  }
-  const csv = '﻿' + lines.map(l => l.map(v => { v = String(v ?? ''); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(',')).join('\r\n');
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
-  a.download = `gullvalley-${view}-${new Date().toISOString().slice(0, 10)}.csv`;
-  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+document.addEventListener('keydown', e => {
+  if (VIEW !== 'inbox' || /input|textarea|select/i.test(document.activeElement.tagName)) return;
+  if (e.key !== 'j' && e.key !== 'k' && e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  const ms = $$('#items .mail'), i = ms.findIndex(m => m.dataset.id === SEL), n = ms[Math.max(0, Math.min(ms.length - 1, i + (e.key === 'j' || e.key === 'ArrowDown' ? 1 : -1)))];
+  if (n) { e.preventDefault(); n.click(); n.scrollIntoView({block:'nearest'}); }
 });
 
-/* ---------- filter wiring ---------- */
-let t; $('#q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { F.q = e.target.value; render(); }, 150); });
-$('#range').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; F.range = b.dataset.r; $('#range').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); render(); });
-$('#loc').addEventListener('change', e => { F.loc = e.target.value; render(); });
-$('#kind').addEventListener('change', e => { F.kind = e.target.value; render(); });
-$('#prod').addEventListener('change', e => { F.prod = e.target.value; render(); });
-$('#stf').addEventListener('change', e => { F.st = e.target.value; render(); });
-$('#reset').addEventListener('click', () => { Object.assign(F, {q:'', range:'all', loc:'', kind:'', prod:'', st:''}); $('#q').value = ''; $('#loc').value = ''; $('#kind').value = ''; $('#prod').value = ''; $('#stf').value = ''; $('#range').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.r === 'all')); render(); });
-document.querySelectorAll('.tab').forEach(tb => tb.addEventListener('click', () => setView(tb.dataset.t)));
-let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => DATA && drawTimeseries(filtered()), 150); });
+/* ---------- PRODUCTS ---------- */
+function vProducts(v) {
+  const rows = cur(), pr = prev();
+  const ps = productStats(rows), pps = productStats(pr), all = ALLPRODS();
+  const cats = [...new Set([...all.values()])].sort();
+  const metric = UI.prodMetric, val = p => metric === 'orders' ? p.orders : metric === 'bags' ? p.bags : metric === 'lbs' ? p.lbs : p.custs.size;
+  let list = [...ps.values()].filter(p => !UI.prodCat || p.g === UI.prodCat).filter(p => val(p) > 0);
+  list.sort((a, b) => (val(b) - val(a)) * (UI.prodDir === 'most' ? 1 : -1));
+  const max = Math.max(1, ...list.map(val));
+  const unsold = [...all.entries()].filter(([p, g]) => !ps.has(p) && (!UI.prodCat || g === UI.prodCat)).map(([p]) => p).sort();
+  const unit = {orders:'orders', bags:'bags', lbs:'lbs', custs:'customers'}[metric];
+  const best = [...ps.values()].sort((a, b) => b.orders - a.orders)[0];
+  const catTot = {}; ps.forEach(p => catTot[p.g] = (catTot[p.g] || 0) + p.orders);
+  v.innerHTML = `<div class="page">
+    <div class="grid g4">
+      ${miniStat('🏆', 'Best seller', best ? esc(best.p) : '—', best ? pl(best.orders, 'order') : '')}
+      ${miniStat('🧺', 'Products ordered', ps.size, `of ${all.size} on the menu`)}
+      ${miniStat('🛍️', 'Large bags', fmt([...ps.values()].reduce((a, p) => a + p.bags, 0)), 'this period')}
+      ${miniStat('⚖️', 'Bulk lbs', fmt([...ps.values()].reduce((a, p) => a + p.lbs, 0)), 'this period')}
+    </div>
+    <div class="card mt">
+      <div class="between">
+        <div><h3>Product leaderboard</h3><p class="hint" style="margin:0">${esc(rangeSub())} · trend vs previous period · click a product to see its orders</p></div>
+        <div class="row" style="flex-wrap:wrap">
+          <div class="seg" id="pMetric">${[['orders', 'Orders'], ['bags', 'Bags'], ['lbs', 'Lbs'], ['custs', 'Customers']].map(([k, l]) => `<button class="rp ${metric === k ? 'on' : ''}" data-m="${k}">${l}</button>`).join('')}</div>
+          <div class="seg" id="pDir"><button class="rp ${UI.prodDir === 'most' ? 'on' : ''}" data-d="most">Most</button><button class="rp ${UI.prodDir === 'least' ? 'on' : ''}" data-d="least">Least</button></div>
+        </div>
+      </div>
+      <div class="chips mt" id="pCats"><button class="chip rp ${!UI.prodCat ? 'on' : ''}" data-c="">All</button>${cats.map(c => `<button class="chip rp ${UI.prodCat === c ? 'on' : ''}" data-c="${esc(c)}">${CAT_EMO[c] || '🌱'} ${esc(c)} ${catTot[c] ? `<span class="muted">· ${catTot[c]}</span>` : ''}</button>`).join('')}</div>
+      <div class="mt" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:4px 26px">
+        ${list.map((p, i) => { const pp = pps.get(p.p); const a = val(p), b = pp ? val(pp) : 0;
+          return `<div class="prow" data-p="${esc(p.p)}" style="grid-template-columns:24px 38px 1fr auto"><div class="rank">${i + 1}</div><div class="pemo">${EMO(p.p)}</div>
+            <div><div class="pname">${esc(p.p)}</div><div class="pmeta">${pl(p.orders, 'order')} · ${pl(p.bags, 'bag')} · ${fmt(p.lbs)} lbs${p.qty ? ' · ' + pl(p.qty, 'unit') : ''} · ${pl(p.custs.size, 'customer')}</div><div class="pbar"><i style="width:${Math.max(3, a / max * 100)}%"></i></div></div>
+            <div class="pval">${fmt(a)} <span class="muted" style="font-weight:600;font-size:12px">${a === 1 && unit !== 'lbs' ? unit.replace(/s$/, '') : unit}</span><small>${deltaHTML(a, b)}</small></div></div>`; }).join('') || emptyBox('No products ordered in this period')}
+      </div>
+      ${unsold.length ? `<div class="mt" style="padding-top:14px;border-top:1px solid var(--line)"><h3 style="font-size:14px">💤 Not ordered this period <span class="muted" style="font-weight:600">(${unsold.length})</span></h3><div class="chips mt">${unsold.map(p => `<span class="chip" style="cursor:default">${EMO(p)} ${esc(p)}</span>`).join('')}</div></div>` : ''}
+    </div>
+  </div>`;
+  $$('#pMetric button').forEach(b => b.addEventListener('click', () => { UI.prodMetric = b.dataset.m; render(); }));
+  $$('#pDir button').forEach(b => b.addEventListener('click', () => { UI.prodDir = b.dataset.d; render(); }));
+  $$('#pCats button').forEach(b => b.addEventListener('click', () => { UI.prodCat = b.dataset.c; render(); }));
+  $$('#view .prow[data-p]').forEach(r => r.addEventListener('click', () => { F.q = r.dataset.p; $('#q').value = r.dataset.p; setView('inbox'); }));
+}
+const miniStat = (ic, l, v, s) => `<div class="card kpi hov"><div class="ic" style="background:var(--mint)">${ic}</div><div class="l">${l}</div><div class="v" style="font-size:${String(v).length > 14 ? 18 : 26}px">${v}</div><div class="muted" style="font-size:12.5px">${s}</div></div>`;
+
+/* ---------- CUSTOMERS ---------- */
+function vCustomers(v) {
+  const rows = cur(), pr = prev(), m = new Map(), pm = new Map();
+  pr.forEach(o => pm.set(o.customer.toLowerCase(), (pm.get(o.customer.toLowerCase()) || 0) + 1));
+  rows.forEach(o => { const k = o.customer.toLowerCase(); const c = m.get(k) || {name:o.customer, kind:o.kind, email:o.email, phone:o.phone, n:0, bags:0, lbs:0, last:o.d, prods:new Map(), locs:new Map()};
+    c.n++; c.bags += o.bags; c.lbs += o.lbs; if (o.d >= c.last) { c.last = o.d; c.email = o.email; c.phone = o.phone; }
+    o.items.forEach(i => c.prods.set(i.p, (c.prods.get(i.p) || 0) + 1)); c.locs.set(o.location, (c.locs.get(o.location) || 0) + 1); m.set(k, c); });
+  const everBefore = new Set(ORD.filter(o => o.d < R.from).map(o => o.customer.toLowerCase()));
+  let list = [...m.values()];
+  const sorters = {orders:(a, b) => b.n - a.n, recent:(a, b) => b.last - a.last, bags:(a, b) => b.bags - a.bags, name:(a, b) => a.name.localeCompare(b.name)};
+  list.sort(sorters[UI.custSort]);
+  const newC = list.filter(c => !everBefore.has(c.name.toLowerCase())).length;
+  v.innerHTML = `<div class="page">
+    <div class="grid g4">
+      ${miniStat('🤝', 'Active customers', list.length, 'ordered this period')}
+      ${miniStat('✨', 'New customers', newC, 'first order ever')}
+      ${miniStat('👑', 'Top customer', list[0] && UI.custSort === 'orders' ? esc(list[0].name) : esc([...m.values()].sort(sorters.orders)[0]?.name || '—'), '')}
+      ${miniStat('🔁', 'Orders per customer', list.length ? fmt(rows.length / list.length) : 0, 'average')}
+    </div>
+    <div class="between mt"><h3 style="margin:0">Customers · ${esc(rangeLabel())}</h3>
+      <div class="seg" id="cSort">${[['orders', 'Most orders'], ['recent', 'Most recent'], ['bags', 'Most bags'], ['name', 'A–Z']].map(([k, l]) => `<button class="rp ${UI.custSort === k ? 'on' : ''}" data-s="${k}">${l}</button>`).join('')}</div></div>
+    <div class="grid mt" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">
+      ${list.map(c => { const fav = [...c.prods.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4); const loc = [...c.locs.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || '';
+        return `<div class="card hov ccard" data-c="${esc(c.name)}">${avatar(c.name)}<div style="min-width:0"><div class="nm">${esc(c.name)} ${!everBefore.has(c.name.toLowerCase()) ? '<span class="st st-done" style="font-size:10.5px">NEW</span>' : ''}</div>
+          <div class="sm">Last order ${ago(c.last)} · ${esc((loc || '').replace('Already have arrangement for delivery from Gull Valley Greenhouses', 'Delivery'))}</div>
+          <div style="margin-top:6px;font-size:16px">${fav.map(([p]) => `<span data-tip="${esc(p)}">${EMO(p)}</span>`).join(' ')}</div></div>
+          <div class="big">${c.n}<small>order${c.n !== 1 ? 's' : ''} ${deltaHTML(c.n, pm.get(c.name.toLowerCase()) || 0)}</small></div></div>`; }).join('') || emptyBox('No customers ordered in this period')}
+    </div></div>`;
+  $$('#cSort button').forEach(b => b.addEventListener('click', () => { UI.custSort = b.dataset.s; render(); }));
+  $$('#view .ccard').forEach(c => c.addEventListener('click', () => { F.q = c.dataset.c; $('#q').value = c.dataset.c; setView('inbox'); }));
+}
+
+/* ---------- ALL ORDERS (table + CSV) ---------- */
+function vOrders(v) {
+  const rows = cur().slice();
+  const [sk, sd] = UI.ordSort;
+  const val = (o, k) => k === 'status' ? ['new', 'pending', 'done', 'cancelled'].indexOf(stOf(o.id)) : k === 'created' ? +o.d : k === 'n' ? o.items.length : o[k];
+  rows.sort((a, b) => { const x = val(a, sk), y = val(b, sk); return (x > y ? 1 : x < y ? -1 : 0) * sd; });
+  const cols = [['status', 'Status'], ['created', 'Submitted'], ['customer', 'Customer'], ['kind', 'Type'], ['location', 'Pickup'], ['pickupDate', 'Pickup date'], ['n', 'Items', 1], ['bags', 'Bags', 1], ['lbs', 'Lbs', 1]];
+  v.innerHTML = `<div class="page">
+    <div class="between" style="margin-bottom:14px"><div><h3 style="margin:0">${rows.length} orders</h3><div class="muted" style="font-size:13px">${esc(rangeSub())}</div></div>
+      <button class="btn btn-primary rp" id="csv"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/></svg>Download CSV</button></div>
+    <div class="card" style="padding:0"><div class="tbl-wrap"><table><thead><tr>${cols.map(([k, t, n]) => `<th data-k="${k}" class="${n ? 'num' : ''}">${t}${k === sk ? (sd > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead><tbody>
+    ${rows.map(o => `<tr data-id="${esc(o.id)}"><td>${TOKEN ? `<select class="st st-${stOf(o.id)}" data-sid="${esc(o.id)}">${Object.entries(ST_LABEL).map(([k, l]) => `<option value="${k}" ${k === stOf(o.id) ? 'selected' : ''}>${l}</option>`).join('')}</select>` : stBadge(stOf(o.id))}</td>
+      <td>${fmtD(o.d, {month:'short', day:'numeric', year:'numeric'})}</td><td><div class="row">${avatar(o.customer).replace('class="av"', 'class="av" style="width:30px;height:30px;border-radius:10px;font-size:11px;background:' + colorOf(o.customer) + '"')}<b>${esc(o.customer)}</b></div></td>
+      <td>${esc(o.kind)}</td><td>${esc((o.location || '').replace('Already have arrangement for delivery from Gull Valley Greenhouses', 'Delivery from Gull Valley'))}</td><td>${esc(o.pickupDate || '')}</td>
+      <td class="num">${o.items.length}</td><td class="num">${o.bags ? fmt(o.bags) : ''}</td><td class="num">${o.lbs ? fmt(o.lbs) : ''}</td></tr>`).join('') || `<tr><td colspan="9">${emptyBox('No orders in this period')}</td></tr>`}
+    </tbody></table></div></div></div>`;
+  $$('#view th').forEach(th => th.addEventListener('click', () => { const k = th.dataset.k; UI.ordSort = [k, UI.ordSort[0] === k ? -UI.ordSort[1] : (k === 'customer' || k === 'kind' || k === 'location' ? 1 : -1)]; render(); }));
+  $$('#view tbody tr[data-id]').forEach(tr => tr.addEventListener('click', e => { if (e.target.closest('select')) return; SEL = tr.dataset.id; setView('inbox'); }));
+  $$('#view select[data-sid]').forEach(s => { s.addEventListener('click', e => e.stopPropagation()); s.addEventListener('change', async () => { s.disabled = true; const ok = await setStatus(s.dataset.sid, s.value); if (!ok) render(); }); });
+  $('#csv').addEventListener('click', () => {
+    const lines = [['Order ID', 'Status', 'Status by', 'Status updated', 'Submitted', 'Customer', 'Contact', 'Type', 'Email', 'Phone', 'Pickup location', 'Location detail', 'Pickup date', 'Pickup time', 'Booked slot', 'Product', 'Category', 'Unit', 'Quantity', 'Notes']];
+    rows.forEach(o => (o.items.length ? o.items : [{p:'', g:'', u:'', r:''}]).forEach(i => lines.push([o.id, ST_LABEL[stOf(o.id)], STATUS[o.id]?.by || '', STATUS[o.id]?.at || '', o.created, o.customer, o.contact, o.kind, o.email, o.phone, o.location, o.locationOther, o.pickupDate, o.pickupTime, o.slot, i.p, i.g, i.u, i.r, o.notes])));
+    const csv = '﻿' + lines.map(l => l.map(x => { x = String(x ?? ''); return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }).join(',')).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
+    a.download = `gullvalley-orders-${iso(R.from)}-to-${iso(addD(R.to, -1))}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast('CSV downloaded', '⬇️');
+  });
+}
 
 /* ---------- team settings ---------- */
 function openSetup() {
   $('#myName').value = myName();
-  $('#setupState').innerHTML = TOKEN ? '<span class="st st-done"><i></i>Status saving is ON</span> &nbsp;Everyone who signs in can mark orders.' : '<span class="st st-pending"><i></i>Status saving is OFF</span> &nbsp;Add a token below to turn it on.';
+  $('#setupState').innerHTML = TOKEN ? '<span class="st st-done"><i></i>Status saving is ON</span> <span class="muted" style="font-size:13px">&nbsp;Everyone who signs in can mark orders.</span>' : '<span class="st st-pending"><i></i>Status saving is OFF</span> <span class="muted" style="font-size:13px">&nbsp;Add a token below to turn it on.</span>';
   $('#tokMsg').textContent = ''; $('#tok').value = '';
   $('#setup').classList.remove('hidden');
 }
 $('#setupBtn').addEventListener('click', openSetup);
 $('#setupX').addEventListener('click', () => $('#setup').classList.add('hidden'));
 $('#setup').addEventListener('click', e => { if (e.target.id === 'setup') $('#setup').classList.add('hidden'); });
-$('#myName').addEventListener('change', e => { try { localStorage.setItem('gv-name', e.target.value.trim()); } catch (_) {} toast('Name saved on this device'); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('#setup').classList.add('hidden'); $('#rangePop').classList.add('hidden'); } });
+$('#myName').addEventListener('change', e => { try { localStorage.setItem('gv-name', e.target.value.trim()); } catch (_) {} toast('Name saved on this device', '👋'); render(true); });
 $('#tokSave').addEventListener('click', async () => {
   const t = $('#tok').value.trim(), msg = $('#tokMsg');
   if (!t) { msg.textContent = 'Paste the token first.'; return; }
   msg.style.color = ''; msg.textContent = 'Checking…';
   try {
-    const cur = await ghGet('writer.json', t).catch(e => { if (/401|403/.test(e.message)) throw new Error('GitHub rejected this token. Check it has Contents: Read and write on gullvalley-orders.'); throw e; });
-    const res = await ghPut('writer.json', await encryptForPub({token:t, savedAt:new Date().toISOString(), by:myName() || ''}), cur && cur.sha, 'Configure encrypted status-saving token', t);
+    const curW = await ghGet('writer.json', t).catch(e => { if (/401|403/.test(e.message)) throw new Error('GitHub rejected this token. Check it has Contents: Read and write on gullvalley-orders.'); throw e; });
+    const res = await ghPut('writer.json', await encryptForPub({token:t, savedAt:new Date().toISOString(), by:myName() || ''}), curW && curW.sha, 'Configure encrypted status-saving token', t);
     if (res === 'conflict') throw new Error('Please try again.');
     TOKEN = t; $('#tok').value = '';
     await loadStatus(true);
-    openSetup(); render(); kickSync();
+    openSetup(); render(true); kickSync();
     msg.style.color = '#2f5d1e'; msg.textContent = 'Saved. Status saving is now on for everyone.';
   } catch (e) { msg.style.color = ''; msg.textContent = e.message || 'Could not save the token.'; }
 });
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (DATA && VIEW === 'overview') render(true); }, 200); });
 
 tryResume();
 })();

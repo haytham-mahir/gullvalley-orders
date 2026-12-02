@@ -139,7 +139,7 @@ def main():
             continue
         ran += 1
         first = not any(k.startswith(form_id[-6:] + ':') for k in seen)
-        questions = api(f'/form/{form_id}/questions', key)['content'] or {}
+        questions = None  # fetched only if something new turns up (saves API calls)
         params = {'limit': 1000, 'orderby': 'created_at'}
         if not first:
             since = (datetime.now(timezone.utc) - timedelta(days=LOOKBACK_DAYS)).strftime('%Y-%m-%d %H:%M:%S')
@@ -159,6 +159,8 @@ def main():
                 continue
             if sid not in seen and s.get('status') != 'ACTIVE':
                 continue  # never import something already deleted before we saw it
+            if questions is None:
+                questions = api(f'/form/{form_id}/questions', key)['content'] or {}
             changed.append(normalise(s, questions, label))
             seen[sid] = ver
             n_new += 1

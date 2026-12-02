@@ -190,55 +190,76 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const fmt = n => (Math.round(n * 10) / 10).toLocaleString();
-const SKEY = 'gv-orders-key';
+const SKEY = 'gv-orders-key-v2';
 
 let DATA = null, ORD = [], view = 'orders', sort = {orders:['created',-1], customers:['orders',-1], products:['orders',-1]};
 const F = {q:'', range:'all', loc:'', kind:'', prod:''};
 
-/* ---------------- crypto ---------------- */
-async function deriveKey(user, pass, enc) {
-  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
-  const salt = new Uint8Array([...b64(enc.salt), ...new TextEncoder().encode(user.trim().toLowerCase())]);
-  return crypto.subtle.deriveKey({name:'PBKDF2', hash:'SHA-256', salt, iterations:enc.iter}, base, {name:'AES-GCM', length:256}, true, ['decrypt']);
+/* ---------------- crypto (v2: public-key, append-only chunks) ---------------- */
+const te = s => new TextEncoder().encode(s);
+const RAW = 'https://raw.githubusercontent.com/haytham-mahir/gullvalley-orders/main/';
+async function getJSON(path) {
+  const bust = 't=' + Date.now();
+  for (const base of [RAW, '']) {
+    try { const r = await fetch(base + path + (path.includes('?') ? '&' : '?') + bust, {cache:'no-store'}); if (r.ok) return await r.json(); } catch (e) {}
+  }
+  throw new Error('Could not load ' + path);
 }
-async function decrypt(key, enc) {
-  const plain = await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(enc.iv), additionalData:new TextEncoder().encode(enc.aad)}, key, b64(enc.ct));
+async function unlockPrivateKey(user, pass, keys) {
+  const base = await crypto.subtle.importKey('raw', te(pass), 'PBKDF2', false, ['deriveKey']);
+  const salt = new Uint8Array([...b64(keys.salt), ...te(user.trim().toLowerCase())]);
+  const wk = await crypto.subtle.deriveKey({name:'PBKDF2', hash:'SHA-256', salt, iterations:keys.iter}, base, {name:'AES-GCM', length:256}, false, ['decrypt']);
+  const pkcs8 = await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(keys.iv), additionalData:te('gullvalley-orders-v2')}, wk, b64(keys.wrapped));
+  return new Uint8Array(pkcs8);
+}
+const importPriv = pkcs8 => crypto.subtle.importKey('pkcs8', pkcs8, {name:'ECDH', namedCurve:'P-256'}, false, ['deriveBits']);
+async function decryptChunk(priv, c) {
+  const epk = await crypto.subtle.importKey('spki', b64(c.epk), {name:'ECDH', namedCurve:'P-256'}, false, []);
+  const bits = await crypto.subtle.deriveBits({name:'ECDH', public:epk}, priv, 256);
+  const hk = await crypto.subtle.importKey('raw', bits, 'HKDF', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({name:'HKDF', hash:'SHA-256', salt:te('gv-orders-v2'), info:te('chunk')}, hk, {name:'AES-GCM', length:256}, false, ['decrypt']);
+  const plain = await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(c.iv), additionalData:te('gullvalley-orders-v2')}, key, b64(c.ct));
   const stream = new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'));
   return JSON.parse(await new Response(stream).text());
 }
-async function loadEnc() {
-  const r = await fetch('data.enc.json', {cache:'no-store'});
-  if (!r.ok) throw new Error('Could not load data');
-  return r.json();
+let PRIV = null, MANIFEST = null, LOADED = new Set(), BYID = new Map();
+async function loadAll(isRefresh) {
+  const m = await getJSON('manifest.json');
+  const todo = m.chunks.filter(c => !LOADED.has(c));
+  for (const name of todo) {
+    const data = await decryptChunk(PRIV, await getJSON(name));
+    data.orders.forEach(o => { const prev = BYID.get(o.id); if (!prev || (o.updated || o.created) >= (prev.updated || prev.created)) BYID.set(o.id, o); });
+    LOADED.add(name);
+  }
+  MANIFEST = m;
+  if (todo.length || !isRefresh) start({source:m.source, exportedAt:m.updatedAt, snapshotAt:m.snapshotAt, form:{title:'Gull Valley Order Form'}, orders:[...BYID.values()]}, isRefresh);
+  return todo.length;
 }
-
+async function enter(pkcs8) {
+  PRIV = await importPriv(pkcs8);
+  LOADED = new Set(); BYID = new Map();
+  await loadAll(false);
+  clearInterval(window.__gvTimer);
+  window.__gvTimer = setInterval(() => loadAll(true).catch(() => {}), 5 * 60 * 1000);
+}
 async function tryResume() {
   let raw = null;
   try { raw = sessionStorage.getItem(SKEY); } catch (e) {}
   if (!raw) return;
-  try {
-    const enc = await loadEnc();
-    const key = await crypto.subtle.importKey('raw', b64(raw), {name:'AES-GCM'}, true, ['decrypt']);
-    start(await decrypt(key, enc));
-  } catch (e) { try { sessionStorage.removeItem(SKEY); } catch (_) {} }
+  try { await enter(b64(raw)); } catch (e) { try { sessionStorage.removeItem(SKEY); } catch (_) {} }
 }
-
 $('#loginForm').addEventListener('submit', async ev => {
   ev.preventDefault();
   const btn = $('#loginBtn'), err = $('#loginErr');
   err.textContent = ''; btn.disabled = true; btn.textContent = 'Unlocking…';
   try {
-    const enc = await loadEnc();
-    const key = await deriveKey($('#u').value, $('#p').value, enc);
-    let data;
-    try { data = await decrypt(key, enc); }
+    const keys = await getJSON('keys.json');
+    let pkcs8;
+    try { pkcs8 = await unlockPrivateKey($('#u').value, $('#p').value, keys); }
     catch (e) { throw new Error('Incorrect username or password.'); }
-    try {
-      const rawKey = new Uint8Array(await crypto.subtle.exportKey('raw', key));
-      sessionStorage.setItem(SKEY, btoa(String.fromCharCode(...rawKey)));
-    } catch (e) {}
+    try { sessionStorage.setItem(SKEY, btoa(String.fromCharCode(...pkcs8))); } catch (e) {}
     $('#p').value = '';
-    start(data);
+    await enter(pkcs8);
   } catch (e) {
     err.textContent = e.message || 'Something went wrong.';
     await new Promise(r => setTimeout(r, 900));
@@ -247,14 +268,14 @@ $('#loginForm').addEventListener('submit', async ev => {
 
 $('#logout').addEventListener('click', () => {
   try { sessionStorage.removeItem(SKEY); } catch (e) {}
-  DATA = null; ORD = [];
+  DATA = null; ORD = []; PRIV = null; BYID = new Map(); LOADED = new Set(); clearInterval(window.__gvTimer);
   $('#tbl').innerHTML = '';
   $('#app').classList.add('hidden'); $('#login').classList.remove('hidden');
   $('#u').focus();
 });
 
 /* ---------------- app ---------------- */
-function start(data) {
+function start(data, isRefresh) {
   DATA = data;
   ORD = data.orders.map(o => ({...o,
     d: new Date(o.created.replace(' ', 'T')),
@@ -264,9 +285,10 @@ function start(data) {
   }));
   $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
   const ex = new Date(data.exportedAt);
-  $('#updated').textContent = 'Exported ' + ex.toLocaleDateString(undefined, {month:'short', day:'numeric', year:'numeric'});
+  $('#updated').innerHTML = '<span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#6aa632;margin-right:6px;vertical-align:1px"></span>Live · last new order synced ' + ex.toLocaleString(undefined, {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'});
   $('#srcLine').textContent = data.orders.length + ' orders · ' + (data.form?.title || '');
-  $('#foot').textContent = 'Source: ' + data.source + ' · form ' + (data.form?.id || '') + '. Snapshot exported ' + ex.toLocaleString() + '.';
+  $('#foot').textContent = 'Source: ' + data.source + '. New orders are pulled from Jotform automatically every 5 minutes and kept here permanently. This page refreshes itself every 5 minutes.';
+  if (isRefresh) { render(); return; }
   const locs = [...new Set(ORD.map(o => o.location).filter(Boolean))].sort();
   $('#loc').innerHTML = '<option value="">All pickup locations</option>' + locs.map(l => `<option>${esc(l)}</option>`).join('');
   const prods = [...new Set(ORD.flatMap(o => o.items.map(i => i.p)))].sort();
@@ -397,7 +419,7 @@ function openOrder(o) {
   $('#panel').innerHTML = `
     <button class="btn btn-ghost close" id="x" type="button">Close</button>
     <h2>${esc(o.customer)}</h2>
-    <div class="meta">Order #${esc(o.id)} · submitted ${o.d.toLocaleString(undefined, {dateStyle:'medium', timeStyle:'short'})}</div>
+    <div class="meta">Order #${esc(o.id)} · ${o.form === 'new' ? 'current form' : 'previous form'} · submitted ${o.d.toLocaleString(undefined, {dateStyle:'medium', timeStyle:'short'})}</div>
     <div class="kv">
       <div>Type</div><div><span class="tag ${o.kind === 'Individual' ? 'ind' : ''}">${esc(o.kind)}</span></div>
       ${o.contact ? `<div>Contact</div><div>${esc(o.contact)}</div>` : ''}

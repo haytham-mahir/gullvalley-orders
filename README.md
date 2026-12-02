@@ -1,34 +1,40 @@
 # Gull Valley Greenhouses — Orders Portal
 
-**Open the portal: https://haytham-mahir.github.io/gullvalley-orders/**
+**Open the portal: https://orders.gullvalley.ca**
 
-An interactive, login-protected dashboard of every order submitted through the
-Gull Valley Order Form on Jotform (account `gullvalleygreenhouses`, form `250756355108256`).
+A login-protected, interactive dashboard of every order placed through the Gull Valley
+Order Form on Jotform. New orders are pulled in automatically.
 
-## What's inside
+## Live sync
 
-- **Dashboard:** order count, customers, total large bags and bulk pounds ordered
-- **Charts:** orders over time, pickup locations, and most-ordered products (click a bar to filter)
-- **Orders, Customers and Products tabs:** sortable tables. Click an order to see its full details,
-  including contact info, pickup location and time, every item and quantity, and customer notes
-- **Filters:** search, date range (30 days / 90 days / 12 months / all), pickup location,
-  business or individual, and product
-- **Download CSV** of whatever is currently filtered
+- Every 5 minutes, a GitHub Action (`.github/workflows/sync.yml` running `sync.py`) checks the Jotform
+  order forms for new or edited orders and adds them to the portal.
+- Orders are **kept permanently**, even if they are later deleted from Jotform (for example, to stay
+  under the plan's submission limit).
+- Forms synced: `263346774852266` (current form, live on gullvalley.ca) and `250756355108256` (previous form).
+- To pull new orders right away, go to **Actions → Sync Jotform orders → Run workflow**.
+
+Jotform API keys are stored as encrypted repository secrets (`JOTFORM_KEY_NEW`, `JOTFORM_KEY_OLD`).
+They are never written to any file.
 
 ## Security
 
-This repository is public, but the order data is not readable.
+The repository is public, but no readable customer data is ever stored in it.
 
-- `data.enc.json` is encrypted with **AES-256-GCM**. The key is derived from the username and password
-  with **PBKDF2-SHA256 (600,000 iterations)**.
-- The data is only decrypted inside your browser after you sign in. No password or readable customer data
-  is stored in this repository.
-- Your session lasts until you close the tab or click **Sign out**.
-- Search engines are asked not to index the page.
+- Each batch of orders (`c0000.json`, `data/*.json`) is encrypted with **AES-256-GCM**, using a key agreed
+  with the portal's **public key (ECDH P-256 + HKDF-SHA256)**. The sync job only has the public key, so it
+  can add orders but can never read them.
+- The matching private key (`keys.json`) is itself encrypted with your password
+  (**PBKDF2-SHA256, 600,000 iterations**). It is only unlocked in your browser after you sign in.
+- `data/seen.json` only holds one-way fingerprints of which orders have already been synced.
+- Search engines are asked not to index the portal.
 
 Keep the password private. Anyone who has it can read the orders.
 
-## Snapshot
+## What's in the portal
 
-This is a snapshot of the 369 active submissions as of December 1, 2026. New orders will not appear
-automatically. Re-export and re-encrypt to refresh it.
+- Totals for orders, customers, large bags and bulk pounds
+- Charts of orders over time, pickup locations and top products (click a bar to filter)
+- Orders, Customers and Products tabs. Click an order to see its full details.
+- Search, date range, location, customer-type and product filters, plus **Download CSV**
+- The page refreshes itself every 5 minutes while it's open

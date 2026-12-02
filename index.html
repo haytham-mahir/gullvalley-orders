@@ -101,6 +101,18 @@ footer{max-width:1280px;margin:0 auto;padding:10px 20px 30px;color:var(--muted);
 .kv div:nth-child(odd){color:var(--muted)}
 .panel table td,.panel table th{white-space:normal}
 .close{float:right}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;border:1px solid transparent;white-space:nowrap}
+.st i{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+.st-new{background:#eef2f7;color:#47607a}.st-pending{background:#fff4dc;color:#9a6200}.st-done{background:#e6f4dc;color:#2f5d1e}.st-cancelled{background:#fde8e4;color:#a8301e}
+select.st{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:22px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 11px) 52%,calc(100% - 7px) 52%;background-size:4px 4px;background-repeat:no-repeat}
+.stbtns{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.stbtn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer}
+.stbtn.on.pending{background:#fff4dc;border-color:#f0d08a;color:#9a6200}.stbtn.on.done{background:#e6f4dc;border-color:#b5d99c;color:#2f5d1e}.stbtn.on.cancelled{background:#fde8e4;border-color:#f2b5a9;color:#a8301e}.stbtn.on.new{background:#eef2f7;border-color:#c9d5e3;color:#47607a}
+.stbox{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 18px;background:#fafbf7}
+.hist{font-size:12px;color:var(--muted);margin-top:8px;max-height:140px;overflow:auto}
+.hist div{padding:3px 0;border-top:1px dashed var(--line)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1f2a1a;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:80;box-shadow:var(--shadow)}
+#setup .panel{max-width:520px}
 .note{background:#fffaf0;border:1px solid #f1e3c4;border-radius:10px;padding:10px 12px;font-size:14px}
 
 @media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.hbar{grid-template-columns:110px 1fr 40px}}
@@ -140,6 +152,7 @@ footer{max-width:1280px;margin:0 auto;padding:10px 20px 30px;color:var(--muted);
     </div>
     <div class="spacer"></div>
     <span class="pill" id="updated"></span>
+    <button class="btn btn-ghost" id="setupBtn" type="button" title="Team status settings">Team settings</button>
     <button class="btn btn-ghost" id="logout" type="button">Sign out</button>
   </div></header>
 
@@ -152,6 +165,7 @@ footer{max-width:1280px;margin:0 auto;padding:10px 20px 30px;color:var(--muted);
       <select class="input" id="loc"><option value="">All pickup locations</option></select>
       <select class="input" id="kind"><option value="">Business &amp; individual</option><option>Business</option><option>Individual</option></select>
       <select class="input" id="prod"><option value="">Any product</option></select>
+      <select class="input" id="stf"><option value="">Any status</option><option value="new">New (not marked)</option><option value="pending">Pending</option><option value="done">Done</option><option value="cancelled">Cancelled</option></select>
       <button class="btn btn-ghost" id="reset" type="button">Reset</button>
     </div>
 
@@ -182,6 +196,19 @@ footer{max-width:1280px;margin:0 auto;padding:10px 20px 30px;color:var(--muted);
 </div>
 
 <div id="drawer" class="hidden" role="dialog" aria-modal="true"><div class="panel" id="panel"></div></div>
+<div id="setup" class="hidden" role="dialog" aria-modal="true" style="position:fixed;inset:0;z-index:60;display:flex;justify-content:flex-end;background:rgba(20,28,16,.35)"><div class="panel" style="width:min(520px,100%);height:100%;background:#fff;overflow:auto;padding:22px 24px">
+  <button class="btn btn-ghost close" id="setupX" type="button">Close</button>
+  <h2>Team settings</h2>
+  <div class="meta" id="setupState"></div>
+  <h3 style="margin:18px 0 6px;font-size:15px">Your name</h3>
+  <p style="margin:0 0 8px;color:var(--muted);font-size:13px">Shown next to status changes you make, so teammates know who updated an order. Saved on this device only.</p>
+  <input class="input" id="myName" placeholder="e.g. Carmen">
+  <h3 style="margin:22px 0 6px;font-size:15px">Status saving (admin, one-time)</h3>
+  <p style="margin:0 0 8px;color:var(--muted);font-size:13px">Paste a GitHub fine-grained token for <b>haytham-mahir/gullvalley-orders</b> with <b>Contents: Read and write</b>. It is encrypted with the portal key before it is saved, so only people who can sign in can use it. Only needed once (or when the token expires).</p>
+  <input class="input" id="tok" type="password" autocomplete="off" placeholder="github_pat_…">
+  <button class="btn btn-primary" id="tokSave" type="button" style="width:auto;margin-top:12px">Save token</button>
+  <div class="err" id="tokMsg"></div>
+</div></div>
 
 <script>
 (() => {
@@ -193,7 +220,7 @@ const fmt = n => (Math.round(n * 10) / 10).toLocaleString();
 const SKEY = 'gv-orders-key-v2';
 
 let DATA = null, ORD = [], view = 'orders', sort = {orders:['created',-1], customers:['orders',-1], products:['orders',-1]};
-const F = {q:'', range:'all', loc:'', kind:'', prod:''};
+const F = {q:'', range:'all', loc:'', kind:'', prod:'', st:''};
 
 /* ---------------- crypto (v2: public-key, append-only chunks) ---------------- */
 const te = s => new TextEncoder().encode(s);
@@ -223,6 +250,74 @@ async function decryptChunk(priv, c) {
   return JSON.parse(await new Response(stream).text());
 }
 let PRIV = null, MANIFEST = null, LOADED = new Set(), BYID = new Map();
+/* ---------------- shared order status (encrypted, stored in the repo) ---------------- */
+const GH = 'https://api.github.com/repos/haytham-mahir/gullvalley-orders/contents/';
+const ST_LABEL = {new:'New', pending:'Pending', done:'Done', cancelled:'Cancelled'};
+let KEYS = null, TOKEN = null, STATUS = {}, STATUS_SHA = null;
+const myName = () => { try { return localStorage.getItem('gv-name') || ''; } catch (e) { return ''; } };
+const stOf = id => (STATUS[id] && STATUS[id].s) || 'new';
+const stBadge = s => `<span class="st st-${s}"><i></i>${ST_LABEL[s]}</span>`;
+const toast = m => { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); };
+async function encryptForPub(obj) {
+  const pub = await crypto.subtle.importKey('spki', b64(KEYS.pub), {name:'ECDH', namedCurve:'P-256'}, false, []);
+  const eph = await crypto.subtle.generateKey({name:'ECDH', namedCurve:'P-256'}, true, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({name:'ECDH', public:pub}, eph.privateKey, 256);
+  const hk = await crypto.subtle.importKey('raw', bits, 'HKDF', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({name:'HKDF', hash:'SHA-256', salt:te('gv-orders-v2'), info:te('chunk')}, hk, {name:'AES-GCM', length:256}, false, ['encrypt']);
+  const gz = await new Response(new Blob([JSON.stringify(obj)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv, additionalData:te('gullvalley-orders-v2')}, key, gz);
+  const epk = new Uint8Array(await crypto.subtle.exportKey('spki', eph.publicKey));
+  const enc = u => { let s = ''; u = new Uint8Array(u); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
+  return {v:2, epk:enc(epk), iv:enc(iv), ct:enc(ct)};
+}
+async function ghGet(path, tok) {
+  const t = tok || TOKEN;
+  const r = await fetch(GH + path + '?ref=main&t=' + Date.now(), {cache:'no-store', headers: t ? {Authorization:'Bearer ' + t, Accept:'application/vnd.github+json'} : {Accept:'application/vnd.github+json'}});
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error('GitHub ' + r.status);
+  const j = await r.json();
+  return {sha:j.sha, json:JSON.parse(atob(j.content.replace(/\n/g, '')))};
+}
+async function ghPut(path, obj, sha, msg, tok) {
+  const r = await fetch(GH + path, {method:'PUT', headers:{Authorization:'Bearer ' + (tok || TOKEN), Accept:'application/vnd.github+json', 'Content-Type':'application/json'},
+    body: JSON.stringify({message:msg, content:btoa(JSON.stringify(obj)), branch:'main', ...(sha ? {sha} : {})})});
+  if (r.status === 409 || r.status === 422) return 'conflict';
+  if (!r.ok) throw new Error('GitHub ' + r.status + (r.status === 401 || r.status === 403 ? ' (token missing permission or expired)' : ''));
+  return (await r.json()).content.sha;
+}
+async function loadWriter() {
+  TOKEN = null;
+  try { const w = await getJSON('writer.json'); TOKEN = (await decryptChunk(PRIV, w)).token || null; } catch (e) {}
+}
+async function loadStatus(rerender) {
+  try {
+    let f = null;
+    if (TOKEN) f = await ghGet('status.json');
+    else { try { f = {sha:null, json:await getJSON('status.json')}; } catch (e) { f = null; } }
+    STATUS = f ? (await decryptChunk(PRIV, f.json)).statuses || {} : {};
+    STATUS_SHA = f && f.sha;
+  } catch (e) {}
+  if (rerender && DATA) { render(); const open = document.querySelector('#panel [data-oid]'); if (open && !$('#drawer').classList.contains('hidden')) openOrder(ORD.find(o => o.id === open.dataset.oid)); }
+}
+async function setStatus(id, s, note) {
+  if (!TOKEN) { toast('Status saving is not set up yet (Team settings).'); return false; }
+  let who = myName();
+  if (!who) { who = (prompt('Your name (shown to teammates next to status changes):') || '').trim(); if (!who) return false; try { localStorage.setItem('gv-name', who); } catch (e) {} }
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const f = await ghGet('status.json');
+    const cur = f ? ((await decryptChunk(PRIV, f.json)).statuses || {}) : {};
+    const entry = cur[id] || {log:[]};
+    const at = new Date().toISOString();
+    entry.log = [...(entry.log || []), {s, by:who, at, ...(note ? {note} : {})}].slice(-50);
+    Object.assign(entry, {s, by:who, at}); if (note) entry.note = note;
+    cur[id] = entry;
+    const res = await ghPut('status.json', await encryptForPub({v:1, statuses:cur}), f && f.sha, `Order status updated`);
+    if (res !== 'conflict') { STATUS = cur; STATUS_SHA = res; render(); toast(`Marked ${ST_LABEL[s]}`); return true; }
+    await new Promise(r => setTimeout(r, 400 + Math.random() * 600));
+  }
+  toast('Could not save — please try again.'); return false;
+}
 async function loadAll(isRefresh) {
   const m = await getJSON('manifest.json');
   const todo = m.chunks.filter(c => !LOADED.has(c));
@@ -238,9 +333,13 @@ async function loadAll(isRefresh) {
 async function enter(pkcs8) {
   PRIV = await importPriv(pkcs8);
   LOADED = new Set(); BYID = new Map();
+  KEYS = await getJSON('keys.json');
+  await loadWriter();
+  await loadStatus(false);
   await loadAll(false);
-  clearInterval(window.__gvTimer);
+  clearInterval(window.__gvTimer); clearInterval(window.__gvTimer2);
   window.__gvTimer = setInterval(() => loadAll(true).catch(() => {}), 5 * 60 * 1000);
+  window.__gvTimer2 = setInterval(() => loadStatus(true), 60 * 1000);
 }
 async function tryResume() {
   let raw = null;
@@ -268,7 +367,7 @@ $('#loginForm').addEventListener('submit', async ev => {
 
 $('#logout').addEventListener('click', () => {
   try { sessionStorage.removeItem(SKEY); } catch (e) {}
-  DATA = null; ORD = []; PRIV = null; BYID = new Map(); LOADED = new Set(); clearInterval(window.__gvTimer);
+  DATA = null; ORD = []; PRIV = null; TOKEN = null; STATUS = {}; BYID = new Map(); LOADED = new Set(); clearInterval(window.__gvTimer); clearInterval(window.__gvTimer2);
   $('#tbl').innerHTML = '';
   $('#app').classList.add('hidden'); $('#login').classList.remove('hidden');
   $('#u').focus();
@@ -304,6 +403,7 @@ function filtered() {
     && (!F.loc || o.location === F.loc)
     && (!F.kind || o.kind === F.kind)
     && (!F.prod || o.items.some(i => i.p === F.prod))
+    && (!F.st || stOf(o.id) === F.st)
     && (!q || q.split(/\s+/).every(t => o.hay.includes(t))));
 }
 
@@ -311,7 +411,8 @@ function render() {
   const rows = filtered();
   const custs = new Set(rows.map(o => o.customer.toLowerCase()));
   $('#kOrders').textContent = rows.length.toLocaleString();
-  $('#kOrdersS').textContent = rows.length ? `${rows.filter(o => o.kind === 'Business').length} business · ${rows.filter(o => o.kind === 'Individual').length} individual` : '';
+  const sc = {new:0, pending:0, done:0, cancelled:0}; rows.forEach(o => sc[stOf(o.id)]++);
+  $('#kOrdersS').innerHTML = rows.length ? `<span style="color:#47607a">${sc.new} new</span> · <span style="color:#9a6200">${sc.pending} pending</span> · <span style="color:#2f5d1e">${sc.done} done</span> · <span style="color:#a8301e">${sc.cancelled} cancelled</span>` : '';
   $('#kCust').textContent = custs.size.toLocaleString();
   $('#kCustS').textContent = rows.length && custs.size ? `${fmt(rows.length / custs.size)} orders per customer` : '';
   $('#kBags').textContent = fmt(rows.reduce((a, o) => a + o.bags, 0));
@@ -366,9 +467,9 @@ const pickup = o => [o.pickupDate && new Date(o.pickupDate + 'T00:00').toLocaleD
 
 function datasets(rows) {
   if (view === 'orders') return {
-    cols: [['created','Submitted'],['customer','Customer'],['kind','Type'],['location','Pickup'],['pickupDate','Pickup date'],['nItems','Items','num'],['bags','Bags','num'],['lbs','Lbs','num'],['products','Products']],
-    rows: rows.map(o => ({_o:o, created:o.d, customer:o.customer, kind:o.kind, location:o.location + (o.locationOther ? ` (${o.locationOther})` : ''), pickupDate:o.pickupDate, nItems:o.items.length, bags:o.bags, lbs:o.lbs, products:o.items.map(i => i.p).join(', ')})),
-    cell: (r, c) => c === 'created' ? fmtDate(r.created) : c === 'kind' ? `<span class="tag ${r.kind === 'Individual' ? 'ind' : ''}">${esc(r.kind)}</span>` : c === 'pickupDate' ? esc(pickup(r._o)) : c === 'products' ? `<span title="${esc(r.products)}">${esc(r.products.length > 60 ? r.products.slice(0, 60) + '…' : r.products)}</span>` : (c === 'bags' || c === 'lbs') ? (r[c] ? fmt(r[c]) : '') : esc(r[c])
+    cols: [['status','Status'],['created','Submitted'],['customer','Customer'],['kind','Type'],['location','Pickup'],['pickupDate','Pickup date'],['nItems','Items','num'],['bags','Bags','num'],['lbs','Lbs','num'],['products','Products']],
+    rows: rows.map(o => ({_o:o, status:['new','pending','done','cancelled'].indexOf(stOf(o.id)), created:o.d, customer:o.customer, kind:o.kind, location:o.location + (o.locationOther ? ` (${o.locationOther})` : ''), pickupDate:o.pickupDate, nItems:o.items.length, bags:o.bags, lbs:o.lbs, products:o.items.map(i => i.p).join(', ')})),
+    cell: (r, c) => c === 'status' ? (TOKEN ? `<select class="st st-${stOf(r._o.id)}" data-sid="${esc(r._o.id)}" onclick="event.stopPropagation()">${Object.entries(ST_LABEL).map(([k, v]) => `<option value="${k}"${k === stOf(r._o.id) ? ' selected' : ''}>${v}</option>`).join('')}</select>` : stBadge(stOf(r._o.id))) : c === 'created' ? fmtDate(r.created) : c === 'kind' ? `<span class="tag ${r.kind === 'Individual' ? 'ind' : ''}">${esc(r.kind)}</span>` : c === 'pickupDate' ? esc(pickup(r._o)) : c === 'products' ? `<span title="${esc(r.products)}">${esc(r.products.length > 60 ? r.products.slice(0, 60) + '…' : r.products)}</span>` : (c === 'bags' || c === 'lbs') ? (r[c] ? fmt(r[c]) : '') : esc(r[c])
   };
   if (view === 'customers') {
     const m = new Map();
@@ -402,6 +503,11 @@ function table(rows) {
     : `<tr><td colspan="${ds.cols.length}" class="empty">No matching ${view}.</td></tr>`;
   $('#tbl').innerHTML = head + '<tbody>' + body + '</tbody>';
   $('#tbl').querySelectorAll('th').forEach(th => th.addEventListener('click', () => { const k = th.dataset.k; sort[view] = [k, sort[view][0] === k ? -sort[view][1] : (typeof ds.rows[0]?.[k] === 'string' ? 1 : -1)]; render(); }));
+  $('#tbl').querySelectorAll('select[data-sid]').forEach(sel => sel.addEventListener('change', async e => {
+    e.stopPropagation(); sel.disabled = true;
+    const ok = await setStatus(sel.dataset.sid, sel.value);
+    if (!ok) render();
+  }));
   $('#tbl').querySelectorAll('tbody tr[data-i]').forEach(tr => tr.addEventListener('click', () => {
     const r = ds.rows[+tr.dataset.i];
     if (view === 'orders') openOrder(r._o);
@@ -419,7 +525,13 @@ function openOrder(o) {
   $('#panel').innerHTML = `
     <button class="btn btn-ghost close" id="x" type="button">Close</button>
     <h2>${esc(o.customer)}</h2>
-    <div class="meta">Order #${esc(o.id)} · ${o.form === 'new' ? 'current form' : 'previous form'} · submitted ${o.d.toLocaleString(undefined, {dateStyle:'medium', timeStyle:'short'})}</div>
+    <div class="meta" data-oid="${esc(o.id)}">Order #${esc(o.id)} · ${o.form === 'new' ? 'current form' : 'previous form'} · submitted ${o.d.toLocaleString(undefined, {dateStyle:'medium', timeStyle:'short'})}</div>
+    <div class="stbox">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>Order status</b>${stBadge(stOf(o.id))}</div>
+      ${TOKEN ? `<div class="stbtns">${['pending','done','cancelled'].map(k => `<button type="button" class="stbtn ${k} ${stOf(o.id) === k ? 'on' : ''}" data-set="${k}">${ST_LABEL[k]}</button>`).join('')}${stOf(o.id) !== 'new' ? `<button type="button" class="stbtn new" data-set="new" title="Clear the status">Reset to New</button>` : ''}</div>
+      <input class="input" id="stNote" placeholder="Optional note for teammates (e.g. picked up by Jane, out of kale)" maxlength="200">` : `<div style="font-size:13px;color:var(--muted);margin-top:6px">Status saving isn't set up yet — an admin can turn it on in <b>Team settings</b>.</div>`}
+      ${STATUS[o.id] ? `<div class="hist">${[...(STATUS[o.id].log || [])].reverse().map(h => `<div>${stBadge(h.s)} by <b>${esc(h.by)}</b> · ${new Date(h.at).toLocaleString(undefined, {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'})}${h.note ? ` — ${esc(h.note)}` : ''}</div>`).join('')}</div>` : ''}
+    </div>
     <div class="kv">
       <div>Type</div><div><span class="tag ${o.kind === 'Individual' ? 'ind' : ''}">${esc(o.kind)}</span></div>
       ${o.contact ? `<div>Contact</div><div>${esc(o.contact)}</div>` : ''}
@@ -436,6 +548,11 @@ function openOrder(o) {
     ${o.notes ? `<h3 style="margin:16px 0 8px">Customer notes</h3><div class="note">${esc(o.notes)}</div>` : ''}`;
   $('#drawer').classList.remove('hidden');
   $('#x').addEventListener('click', closeDrawer);
+  $('#panel').querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', async () => {
+    $('#panel').querySelectorAll('[data-set]').forEach(x => x.disabled = true);
+    const ok = await setStatus(o.id, b.dataset.set, ($('#stNote')?.value || '').trim());
+    openOrder(ORD.find(x => x.id === o.id) || o);
+  }));
 }
 function closeDrawer() { $('#drawer').classList.add('hidden'); }
 $('#drawer').addEventListener('click', e => { if (e.target.id === 'drawer') closeDrawer(); });
@@ -446,8 +563,8 @@ $('#csv').addEventListener('click', () => {
   const rows = filtered();
   let lines;
   if (view === 'orders') {
-    lines = [['Order ID','Submitted','Customer','Contact','Type','Email','Phone','Pickup location','Location detail','Pickup date','Pickup time','Booked slot','Product','Category','Unit','Quantity','Notes']];
-    rows.forEach(o => (o.items.length ? o.items : [{p:'', g:'', u:'', r:''}]).forEach(i => lines.push([o.id, o.created, o.customer, o.contact, o.kind, o.email, o.phone, o.location, o.locationOther, o.pickupDate, o.pickupTime, o.slot, i.p, i.g, i.u, i.r, o.notes])));
+    lines = [['Order ID','Status','Status by','Status updated','Submitted','Customer','Contact','Type','Email','Phone','Pickup location','Location detail','Pickup date','Pickup time','Booked slot','Product','Category','Unit','Quantity','Notes']];
+    rows.forEach(o => (o.items.length ? o.items : [{p:'', g:'', u:'', r:''}]).forEach(i => lines.push([o.id, ST_LABEL[stOf(o.id)], STATUS[o.id]?.by || '', STATUS[o.id]?.at || '', o.created, o.customer, o.contact, o.kind, o.email, o.phone, o.location, o.locationOther, o.pickupDate, o.pickupTime, o.slot, i.p, i.g, i.u, i.r, o.notes])));
   } else {
     const ds = current;
     lines = [ds.cols.map(c => c[1])].concat(ds.rows.map(r => ds.cols.map(([k]) => r[k] instanceof Date ? r[k].toISOString().slice(0, 10) : typeof r[k] === 'number' ? Math.round(r[k] * 10) / 10 : r[k])));
@@ -465,9 +582,36 @@ $('#range').addEventListener('click', e => { const b = e.target.closest('button'
 $('#loc').addEventListener('change', e => { F.loc = e.target.value; render(); });
 $('#kind').addEventListener('change', e => { F.kind = e.target.value; render(); });
 $('#prod').addEventListener('change', e => { F.prod = e.target.value; render(); });
-$('#reset').addEventListener('click', () => { Object.assign(F, {q:'', range:'all', loc:'', kind:'', prod:''}); $('#q').value = ''; $('#loc').value = ''; $('#kind').value = ''; $('#prod').value = ''; $('#range').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.r === 'all')); render(); });
+$('#stf').addEventListener('change', e => { F.st = e.target.value; render(); });
+$('#reset').addEventListener('click', () => { Object.assign(F, {q:'', range:'all', loc:'', kind:'', prod:'', st:''}); $('#q').value = ''; $('#loc').value = ''; $('#kind').value = ''; $('#prod').value = ''; $('#stf').value = ''; $('#range').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.r === 'all')); render(); });
 document.querySelectorAll('.tab').forEach(tb => tb.addEventListener('click', () => setView(tb.dataset.t)));
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => DATA && drawTimeseries(filtered()), 150); });
+
+/* ---------- team settings ---------- */
+function openSetup() {
+  $('#myName').value = myName();
+  $('#setupState').innerHTML = TOKEN ? '<span class="st st-done"><i></i>Status saving is ON</span> &nbsp;Everyone who signs in can mark orders.' : '<span class="st st-pending"><i></i>Status saving is OFF</span> &nbsp;Add a token below to turn it on.';
+  $('#tokMsg').textContent = ''; $('#tok').value = '';
+  $('#setup').classList.remove('hidden');
+}
+$('#setupBtn').addEventListener('click', openSetup);
+$('#setupX').addEventListener('click', () => $('#setup').classList.add('hidden'));
+$('#setup').addEventListener('click', e => { if (e.target.id === 'setup') $('#setup').classList.add('hidden'); });
+$('#myName').addEventListener('change', e => { try { localStorage.setItem('gv-name', e.target.value.trim()); } catch (_) {} toast('Name saved on this device'); });
+$('#tokSave').addEventListener('click', async () => {
+  const t = $('#tok').value.trim(), msg = $('#tokMsg');
+  if (!t) { msg.textContent = 'Paste the token first.'; return; }
+  msg.style.color = ''; msg.textContent = 'Checking…';
+  try {
+    const cur = await ghGet('writer.json', t).catch(e => { if (/401|403/.test(e.message)) throw new Error('GitHub rejected this token. Check it has Contents: Read and write on gullvalley-orders.'); throw e; });
+    const res = await ghPut('writer.json', await encryptForPub({token:t, savedAt:new Date().toISOString(), by:myName() || ''}), cur && cur.sha, 'Configure encrypted status-saving token', t);
+    if (res === 'conflict') throw new Error('Please try again.');
+    TOKEN = t; $('#tok').value = '';
+    await loadStatus(true);
+    openSetup(); render();
+    msg.style.color = '#2f5d1e'; msg.textContent = 'Saved. Status saving is now on for everyone.';
+  } catch (e) { msg.style.color = ''; msg.textContent = e.message || 'Could not save the token.'; }
+});
 
 tryResume();
 })();

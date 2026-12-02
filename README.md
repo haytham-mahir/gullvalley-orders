@@ -17,6 +17,16 @@ Order Form on Jotform. New orders are pulled in automatically.
 Jotform API keys are stored as encrypted repository secrets (`JOTFORM_KEY_NEW`, `JOTFORM_KEY_OLD`).
 They are never written to any file.
 
+## Order status (team labels)
+
+Every order can be marked **Pending**, **Done** or **Cancelled** (unmarked orders show as **New**), from the
+status dropdown in the Orders table or the buttons in an order's detail panel, with an optional note.
+Everyone who signs in sees the same labels, plus who changed each one and when. Labels refresh every minute.
+
+- Labels are stored in `status.json`, encrypted to the portal's public key like the orders.
+- Saving labels uses a GitHub fine-grained token (this repo only, Contents: read and write). An admin pastes it
+  once under **Team settings**, and it is stored encrypted in `writer.json`. Replace it there when it expires.
+
 ## Security
 
 The repository is public, but no readable customer data is ever stored in it.

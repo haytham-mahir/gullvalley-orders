@@ -22,6 +22,8 @@ FORMS = [  # (label, secret name, form id)
 ]
 API = 'https://api.jotform.com'
 LOOKBACK_DAYS = 60  # after the first full pull, only recent orders are re-checked
+# Test submissions made while setting up the form (never imported)
+SKIP_IDS = {'6719779297016980825', '6719884318397800122', '6719886428397442931', '6719888518392159324'}
 
 B64 = lambda b: base64.b64encode(b).decode()
 
@@ -153,7 +155,7 @@ def main():
         for s in subs:
             sid = form_id[-6:] + ':' + hashlib.sha256(f"{form_id}:{s['id']}".encode()).hexdigest()[:16]
             ver = hashlib.sha256(f"{s.get('updated_at') or ''}|{s.get('created_at')}".encode()).hexdigest()[:12]
-            if seen.get(sid) == ver:
+            if seen.get(sid) == ver or s['id'] in SKIP_IDS:
                 continue
             if sid not in seen and s.get('status') != 'ACTIVE':
                 continue  # never import something already deleted before we saw it

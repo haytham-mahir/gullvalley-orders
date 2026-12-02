@@ -286,6 +286,21 @@ async function ghPut(path, obj, sha, msg, tok) {
   if (!r.ok) throw new Error('GitHub ' + r.status + (r.status === 401 || r.status === 403 ? ' (token missing permission or expired)' : ''));
   return (await r.json()).content.sha;
 }
+/* Backup trigger: if GitHub's 5-minute schedule is lagging, start the sync from here. */
+async function kickSync() {
+  if (!TOKEN) return;
+  try {
+    const h = {Authorization:'Bearer ' + TOKEN, Accept:'application/vnd.github+json'};
+    const base = 'https://api.github.com/repos/haytham-mahir/gullvalley-orders/actions/workflows/sync.yml';
+    const runs = await (await fetch(base + '/runs?per_page=5&t=' + Date.now(), {headers:h, cache:'no-store'})).json();
+    const list = runs.workflow_runs || [];
+    if (list.some(r => r.status !== 'completed')) return;
+    const last = list[0] ? Date.parse(list[0].created_at) : 0;
+    if (Date.now() - last < 8 * 60 * 1000) return;
+    await fetch(base + '/dispatches', {method:'POST', headers:{...h, 'Content-Type':'application/json'}, body:JSON.stringify({ref:'main'})});
+    setTimeout(() => loadAll(true).catch(() => {}), 90 * 1000);
+  } catch (e) {}
+}
 async function loadWriter() {
   TOKEN = null;
   try { const w = await getJSON('writer.json'); TOKEN = (await decryptChunk(PRIV, w)).token || null; } catch (e) {}
@@ -340,6 +355,7 @@ async function enter(pkcs8) {
   clearInterval(window.__gvTimer); clearInterval(window.__gvTimer2);
   window.__gvTimer = setInterval(() => loadAll(true).catch(() => {}), 5 * 60 * 1000);
   window.__gvTimer2 = setInterval(() => loadStatus(true), 60 * 1000);
+  kickSync(); clearInterval(window.__gvTimer3); window.__gvTimer3 = setInterval(kickSync, 5 * 60 * 1000);
 }
 async function tryResume() {
   let raw = null;
@@ -367,7 +383,7 @@ $('#loginForm').addEventListener('submit', async ev => {
 
 $('#logout').addEventListener('click', () => {
   try { sessionStorage.removeItem(SKEY); } catch (e) {}
-  DATA = null; ORD = []; PRIV = null; TOKEN = null; STATUS = {}; BYID = new Map(); LOADED = new Set(); clearInterval(window.__gvTimer); clearInterval(window.__gvTimer2);
+  DATA = null; ORD = []; PRIV = null; TOKEN = null; STATUS = {}; BYID = new Map(); LOADED = new Set(); clearInterval(window.__gvTimer); clearInterval(window.__gvTimer2); clearInterval(window.__gvTimer3);
   $('#tbl').innerHTML = '';
   $('#app').classList.add('hidden'); $('#login').classList.remove('hidden');
   $('#u').focus();
@@ -608,7 +624,7 @@ $('#tokSave').addEventListener('click', async () => {
     if (res === 'conflict') throw new Error('Please try again.');
     TOKEN = t; $('#tok').value = '';
     await loadStatus(true);
-    openSetup(); render();
+    openSetup(); render(); kickSync();
     msg.style.color = '#2f5d1e'; msg.textContent = 'Saved. Status saving is now on for everyone.';
   } catch (e) { msg.style.color = ''; msg.textContent = e.message || 'Could not save the token.'; }
 });
